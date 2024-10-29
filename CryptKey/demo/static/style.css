@@ -1,56 +1,102 @@
 body, input {
-  font: 17px arial, sans-serif;
+  font: 17px Arial, sans-serif;
+  color: #333;
+  background-color: #f9f9f9;
+  margin: 0;
+  padding: 0;
 }
 
-.content,
-.input-form {
+.content {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: center;  /* Center children horizontally */
+  padding: 20px;
+  max-width: 500px;
+  margin: auto;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1); /* Added box shadow */
 }
 
 img {
-  padding: 20px; 
-  height: 84px;
-  margin-top: 40px;
+  padding: 5px;  /* Reduced padding to move the logo up */
+  height: 150px;
+  max-width: 100%;
+  margin-top: 20px; /* Adjusted margin to move it higher */
 }
 
 input {
-  width: 250px;
+  width: 90%;
+  max-width: 300px;
   padding: 12px;
   margin-top: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  background-color: #f0f0f0; /* Optional: add a subtle background color */
 }
 
-input[type=text] {
-  margin-left: 44px;
-}
-
+input[type=text],
 input[type=password] {
-  margin-left: 10px;
+  margin: 10px 0;
 }
 
 h3 {
-  margin-top: 23px;
+  margin-top: 25px;
+  color: #555;
+  font-weight: 600;
+  font-size: 24px;
 }
 
 pre.language-json {
-  font-size: 20px;
+  font-size: 18px;
+  color: #333;
+  padding: 10px;
+  border-radius: 4px;
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
 }
 
 div.success {
   margin-top: 20px;
+  color: #FFAFE0;
+  font-weight: bold;
+  text-align: center;
 }
 
 pre.auth-token {
   display: inline-block;
   text-align: left;
+  background-color: #fafafa;
+  padding: 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+}
+
+.button-container {
+  display: flex; /* Use flexbox for centering */
+  justify-content: center; /* Center the button */
+  width: 100%; /* Take full width of parent */
 }
 
 button {
-  background-color: #6BBF4E;
+  background-color: #FFAFE0;
   color: white;
   border: none;
-  padding: 9px 18px;
-  margin-top: 17px;
-  border-radius: 4px;
+  padding: 10px 20px;
+  margin-top: 20px; /* Add top margin */
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  /* No max-width or width set to preserve original size */
+}
+
+button:hover {
+  background-color: #ff92c4;
+}
+
+button:active {
+  background-color: #ff74a9;
 }

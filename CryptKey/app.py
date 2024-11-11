@@ -1,16 +1,9 @@
-import argparse
-import json
-import os
-import traceback
-
-from flask import Flask, request, redirect, session, render_template
+import tkinter as tk
+from tkinter import messagebox
 from duo_universal.client import Client, DuoException
-import config  # Import config.py directly
+import config  # Ensure config.py contains the required Duo settings
 
-app = Flask(__name__)
-app.secret_key = os.urandom(32)
-
-# Initialize Duo client directly from config.py values
+# Initialize Duo client from config.py values
 try:
     duo_client = Client(
         client_id=config.CLIENT_ID,
@@ -24,51 +17,85 @@ except DuoException as e:
     print("*** Duo config error. Verify the values in config.py are correct ***")
     raise e
 
+# Duo fail mode for handling 2FA unavailability
 duo_failmode = config.FAILMODE
 
-@app.route("/", methods=['GET'])
-def login():
-    return render_template("login.html", message="Welcome to CryptKey!")
+# Define the main application class
+class CryptKeyApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("CryptKey")
+        self.root.geometry("300x200")
+        
+        # Username and Password Fields
+        tk.Label(root, text="Username:", font=("Arial", 12)).pack(pady=10)
+        self.username_entry = tk.Entry(root, width=30)
+        self.username_entry.pack()
 
-@app.route("/", methods=['POST'])
-def login_post():
-    username = request.form.get('username')
-    password = request.form.get('password')
+        tk.Label(root, text="Password:", font=("Arial", 12)).pack(pady=10)
+        self.password_entry = tk.Entry(root, show="*", width=30)
+        self.password_entry.pack()
 
-    if password is None or password == "":
-        return render_template("login.html", message="Missing password")
+        # Login Button
+        login_button = tk.Button(root, text="Login", font=("Arial", 12), command=self.login)
+        login_button.pack(pady=20)
 
-    try:
-        duo_client.health_check()
-    except DuoException:
-        traceback.print_exc()
-        if duo_failmode.upper() == "OPEN":
-            return render_template("success.html", message="Login 'Successful', but 2FA Not Performed.")
-        else:
-            return render_template("login.html", message="2FA Unavailable.")
+    def login(self):
+        # Get username and password
+        username = self.username_entry.get()
+        password = self.password_entry.get()
 
-    state = duo_client.generate_state()
-    session['state'] = state
-    session['username'] = username
-    prompt_uri = duo_client.create_auth_url(username, state)
-    return redirect(prompt_uri)
+        if not password:
+            messagebox.showwarning("Warning", "Missing password")
+            return
 
-@app.route("/duo-callback")
-def duo_callback():
-    state = request.args.get('state')
-    code = request.args.get('duo_code')
+        try:
+            duo_client.health_check()
+        except DuoException:
+            if duo_failmode.upper() == "OPEN":
+                messagebox.showinfo("Info", "Login 'Successful', but 2FA Not Performed.")
+                return
+            else:
+                messagebox.showerror("Error", "2FA Unavailable.")
+                return
 
-    if 'state' in session and 'username' in session:
-        saved_state = session['state']
-        username = session['username']
-    else:
-        return render_template("login.html", message="No saved state, please log in again")
+        # Generate 2FA state and open the 2FA prompt
+        state = duo_client.generate_state()
+        prompt_uri = duo_client.create_auth_url(username, state)
+        self.show_2fa_prompt(username, prompt_uri)
 
-    if state != saved_state:
-        return render_template("login.html", message="Duo state does not match saved state")
+    def show_2fa_prompt(self, username, prompt_uri):
+        # Create a new Toplevel window for 2FA prompt
+        self.prompt_window = tk.Toplevel(self.root)
+        self.prompt_window.title("2FA Authentication")
+        self.prompt_window.geometry("300x150")
 
-    decoded_token = duo_client.exchange_authorization_code_for_2fa_result(code, username)
-    return render_template("success.html", message=json.dumps(decoded_token, indent=2, sort_keys=True))
+        # Display username and a 2FA instruction message
+        tk.Label(self.prompt_window, text=f"User: {username}", font=("Arial", 12)).pack(pady=10)
+        tk.Label(self.prompt_window, text="Waiting for 2FA confirmation...", font=("Arial", 10)).pack()
 
-if __name__ == '__main__':
-    app.run(host="localhost", port=8080, debug=True)
+        # Approve and Deny buttons
+        approve_button = tk.Button(self.prompt_window, text="Approve", font=("Arial", 10), command=self.approve_2fa)
+        approve_button.pack(side="left", padx=20, pady=20)
+
+        deny_button = tk.Button(self.prompt_window, text="Deny", font=("Arial", 10), command=self.deny_2fa)
+        deny_button.pack(side="right", padx=20, pady=20)
+
+        # Display the 2FA URL
+        messagebox.showinfo("2FA URL", f"Please open this URL to complete 2FA:\n{prompt_uri}")
+
+    def approve_2fa(self):
+        # Simulate a successful 2FA result
+        self.prompt_window.destroy()
+        messagebox.showinfo("2FA Status", "2FA Approved. Login successful!")
+        # Additional actions can be added here, such as transitioning to the main app interface
+
+    def deny_2fa(self):
+        # Simulate a denied 2FA result
+        self.prompt_window.destroy()
+        messagebox.showerror("2FA Status", "2FA Denied. Login failed.")
+
+# Initialize the Tkinter window
+root = tk.Tk()
+app = CryptKeyApp(root)
+root.mainloop()

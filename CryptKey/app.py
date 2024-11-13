@@ -1,101 +1,144 @@
-import tkinter as tk
-from tkinter import messagebox
-from duo_universal.client import Client, DuoException
-import config  # Ensure config.py contains the required Duo settings
+from flask import Flask, render_template, request, redirect, url_for, session, send_file, flash
+import pyotp
+import qrcode
+from io import BytesIO
+import os
+import sqlite3
 
-# Initialize Duo client from config.py values
-try:
-    duo_client = Client(
-        client_id=config.CLIENT_ID,
-        client_secret=config.CLIENT_SECRET,
-        host=config.API_HOSTNAME,
-        redirect_uri=config.REDIRECT_URI,
-        duo_certs=config.DUO_CERTS,
-        http_proxy=config.HTTP_PROXY,
-    )
-except DuoException as e:
-    print("*** Duo config error. Verify the values in config.py are correct ***")
-    raise e
+app = Flask(__name__)
+app.secret_key = os.urandom(32)
 
-# Duo fail mode for handling 2FA unavailability
-duo_failmode = config.FAILMODE
+def init_db():
+    """Initialize the database and create tables if they don't exist."""
+    connection = sqlite3.connect("users.db")
+    cursor = connection.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            totp_secret TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    connection.commit()
+    connection.close()
 
-# Define the main application class
-class CryptKeyApp:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("CryptKey")
-        self.root.geometry("300x200")
-        
-        # Username and Password Fields
-        tk.Label(root, text="Username:", font=("Arial", 12)).pack(pady=10)
-        self.username_entry = tk.Entry(root, width=30)
-        self.username_entry.pack()
-
-        tk.Label(root, text="Password:", font=("Arial", 12)).pack(pady=10)
-        self.password_entry = tk.Entry(root, show="*", width=30)
-        self.password_entry.pack()
-
-        # Login Button
-        login_button = tk.Button(root, text="Login", font=("Arial", 12), command=self.login)
-        login_button.pack(pady=20)
-
-    def login(self):
-        # Get username and password
-        username = self.username_entry.get()
-        password = self.password_entry.get()
-
-        if not password:
-            messagebox.showwarning("Warning", "Missing password")
-            return
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        totp_secret = pyotp.random_base32()
 
         try:
-            duo_client.health_check()
-        except DuoException:
-            if duo_failmode.upper() == "OPEN":
-                messagebox.showinfo("Info", "Login 'Successful', but 2FA Not Performed.")
-                return
-            else:
-                messagebox.showerror("Error", "2FA Unavailable.")
-                return
+            connection = sqlite3.connect("users.db")
+            cursor = connection.cursor()
+            cursor.execute(
+                "INSERT INTO users (username, password, totp_secret) VALUES (?, ?, ?)",
+                (username, password, totp_secret),
+            )
+            connection.commit()
+            connection.close()
+            flash("Registration successful! Please log in.", "success")
+            return redirect(url_for("login"))
+        except sqlite3.IntegrityError:
+            flash("Username already exists.", "error")
+            return render_template("register.html")
 
-        # Generate 2FA state and open the 2FA prompt
-        state = duo_client.generate_state()
-        prompt_uri = duo_client.create_auth_url(username, state)
-        self.show_2fa_prompt(username, prompt_uri)
+    return render_template("register.html")
 
-    def show_2fa_prompt(self, username, prompt_uri):
-        # Create a new Toplevel window for 2FA prompt
-        self.prompt_window = tk.Toplevel(self.root)
-        self.prompt_window.title("2FA Authentication")
-        self.prompt_window.geometry("300x150")
+@app.route("/", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
 
-        # Display username and a 2FA instruction message
-        tk.Label(self.prompt_window, text=f"User: {username}", font=("Arial", 12)).pack(pady=10)
-        tk.Label(self.prompt_window, text="Waiting for 2FA confirmation...", font=("Arial", 10)).pack()
+        connection = sqlite3.connect("users.db")
+        cursor = connection.cursor()
+        cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
+        user = cursor.fetchone()
+        connection.close()
 
-        # Approve and Deny buttons
-        approve_button = tk.Button(self.prompt_window, text="Approve", font=("Arial", 10), command=self.approve_2fa)
-        approve_button.pack(side="left", padx=20, pady=20)
+        if user:
+            session["username"] = username
+            return redirect(url_for("add_device"))
+        else:
+            flash("Invalid username or password.", "error")
 
-        deny_button = tk.Button(self.prompt_window, text="Deny", font=("Arial", 10), command=self.deny_2fa)
-        deny_button.pack(side="right", padx=20, pady=20)
+    return render_template("login.html")
 
-        # Display the 2FA URL
-        messagebox.showinfo("2FA URL", f"Please open this URL to complete 2FA:\n{prompt_uri}")
+@app.route("/add_device", methods=["GET"])
+def add_device():
+    if "username" not in session:
+        return redirect(url_for("login"))
+    return render_template("adddevice.html")
 
-    def approve_2fa(self):
-        # Simulate a successful 2FA result
-        self.prompt_window.destroy()
-        messagebox.showinfo("2FA Status", "2FA Approved. Login successful!")
-        # Additional actions can be added here, such as transitioning to the main app interface
+@app.route("/generate_qr")
+def generate_qr():
+    if "username" not in session:
+        return redirect(url_for("login"))
 
-    def deny_2fa(self):
-        # Simulate a denied 2FA result
-        self.prompt_window.destroy()
-        messagebox.showerror("2FA Status", "2FA Denied. Login failed.")
+    username = session["username"]
+    connection = sqlite3.connect("users.db")
+    cursor = connection.cursor()
+    cursor.execute("SELECT totp_secret FROM users WHERE username = ?", (username,))
+    user = cursor.fetchone()
+    connection.close()
 
-# Initialize the Tkinter window
-root = tk.Tk()
-app = CryptKeyApp(root)
-root.mainloop()
+    if not user:
+        return "User not found", 404
+
+    totp_secret = user[0]
+    totp = pyotp.TOTP(totp_secret)
+    uri = totp.provisioning_uri(name=username, issuer_name="CryptKey")
+
+    qr = qrcode.make(uri)
+    qr_img = BytesIO()
+    qr.save(qr_img, "PNG")
+    qr_img.seek(0)
+    return send_file(qr_img, mimetype="image/png")
+
+@app.route("/verify_2fa", methods=["GET", "POST"])
+def verify_2fa():
+    if request.method == "POST":
+        username = session.get("username")
+        if not username:
+            return redirect(url_for("login"))
+
+        verification_code = request.form.get("verification_code")
+
+        connection = sqlite3.connect("users.db")
+        cursor = connection.cursor()
+        cursor.execute("SELECT totp_secret FROM users WHERE username = ?", (username,))
+        user = cursor.fetchone()
+        connection.close()
+
+        if not user:
+            return "User not found", 404
+
+        totp_secret = user[0]
+        totp = pyotp.TOTP(totp_secret)
+
+        if totp.verify(verification_code):
+            return redirect(url_for("dashboard"))
+        else:
+            flash("Invalid verification code.", "error")
+
+    return render_template("verify_2fa.html")
+
+@app.route("/dashboard", methods=["GET"])
+def dashboard():
+    if "username" not in session:
+        return redirect(url_for("login"))
+    return "<h1>Welcome to your dashboard! 2FA was successful.</h1>"
+
+@app.route("/logout")
+def logout():
+    session.pop("username", None)
+    flash("You have been logged out.", "success")
+    return redirect(url_for("login"))
+
+if __name__ == "__main__":
+    init_db()
+    app.run(port=8080, debug=True)

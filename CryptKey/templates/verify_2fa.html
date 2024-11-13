@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify 2FA</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="content">
+        <h1>Verify 2FA</h1>
+        <form action="/verify_2fa" method="POST" class="input-form">
+            <div class="form-group">
+                <label>Verification Code</label>
+                <input type="text" name="verification_code" required>
+            </div>
+            {% if error %}
+                <p style="color:red;">{{ error }}</p>
+            {% endif %}
+            <button type="submit">Verify</button>
+        </form>
+    </div>
+</body>
+</html>

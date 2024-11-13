@@ -1,5 +1,5 @@
-CLIENT_ID = 'DIHF3USFFH2D9ADX9FF0'            
-CLIENT_SECRET = 'bz1s9xhaj6I5nVbXNmQOoBUKRkcCzkXOiqrhIlqZ'     
+CLIENT_ID = 'DIXJN6NY7U6IJVD0Z3XZ'            
+CLIENT_SECRET = 'aBJPGurFmoXDrdB5lqFfOLgWrmT3Jvd4pduSbSeT'     
 API_HOSTNAME = 'api-d68f564b.duosecurity.com'   
 REDIRECT_URI = 'http://localhost:5000/callback' 
 DUO_CERTS = None  # Optional: Path to Duo's certs if needed

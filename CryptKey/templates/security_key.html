@@ -2,14 +2,50 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Security Key Setup</title>
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Key Validation</title>
 </head>
 <body>
-    <div class="container text-center mt-5">
-        <h2>Security Key Setup</h2>
-        <p>Insert your security key and follow the prompts to set up 2FA.</p>
-        <a href="{{ url_for('verify_2fa') }}" class="btn btn-primary mt-3">Next</a>
-    </div>
+    <h1>Security Key Validation</h1>
+    <form id="securityKeyForm">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required>
+        <br>
+        <label for="securityKey">Security Key:</label>
+        <input type="text" id="securityKey" name="securityKey" required>
+        <br>
+        <button type="submit">Validate</button>
+    </form>
+
+    <script>
+        document.getElementById('securityKeyForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const securityKey = document.getElementById('securityKey').value;
+
+            fetch('http://127.0.0.1:8080/validate_key', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    security_key: securityKey
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.redirect_url) {
+                    // Redirect to the dashboard
+                    window.location.href = data.redirect_url;
+                } else {
+                    // Show error message
+                    alert(data.error || "Validation failed");
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    </script>
 </body>
 </html>

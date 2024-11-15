@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CryptKey Authentication</title>
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>CryptKey Authentication</h1>
+    <p id="status">Waiting for approval...</p>
+    <script>
+        const socket = io(); // Connect to WebSocket server
+        const username = "{{ username }}";
+
+        // Listen for approval or denial from the CryptKey app
+        socket.on("auth_response", (data) => {
+            if (data.username === username) {
+                if (data.response === "approved") {
+                    alert("Login approved! Redirecting...");
+                    window.location.href = "/dashboard";
+                } else if (data.response === "denied") {
+                    alert("Login denied.");
+                    window.location.href = "/";
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="en_US" style="--white-label-border-color: #FFAFE0; --view-accent-color: #FFAFE0; --view-background-color: #fafafa;">
+<html lang="en">
 <head>
-    <meta charset="UTF-8"> <!-- Adding charset for better character encoding -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- Link to the main CSS file. Ensure this path is correct relative to your HTML file -->
-    <link href="main.css" rel="stylesheet">
-    
-    <!-- Favicon link - ensure the path is correct -->
-    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
-    
-    <style type="text/css">
-        <body>
-            <div class=​"app">​
-                <div class=​"card-page-component enrollment-component" data-testid=​"enrollment-component">​
-                    <div class=​"card card--white-label uses-white-label-border-color card--white-label__prompt display-flex flex-direction-column" style=​"padding:​ 0px;​ position:​ relative;​ border-top-color:​ rgb(11, 105, 229)​;​">​flex
-                        <div class=​"align-flex-justify-content-space-between align-flex-items-center card__header display-flex size-margin-left-large size-margin-right-large " style=​"margin-top:​ 1.375rem;​">​flex
-                            <button class=​"button--link display-flex card__header--back-button align-flex-items-center">​flexEvent
-                                <svg class=​"color-current" viewBox=​"0 0 6 10" width=​"6.95" height=​"11.9" preserveAspectRatio=​"xMinYMin meet" role=​"presentation" aria-hidden=​"true" xmlns=​"http:​/​/​www.w3.org/​2000/​svg">​
-                                    <title>​Left Arrow​</title>​
-                                    <path d=​"M0.292893 4.29289C-0.0976311 4.68342 -0.0976311 5.31658 0.292893 5.70711L4.29289 9.70711C4.68342 10.0976 5.31658 10.0976 5.70711 9.70711C6.09763 9.31658 6.09763 8.68342 5.70711 8.29289L2.41421 5L5.70711 1.70711C6.09763 1.31658 6.09763 0.683417 5.70711 0.292893C5.31658 -0.0976311 4.68342 -0.0976311 4.29289 0.292893L0.292893 4.29289Z">​</path>​
-                                    </svg>​
-                                    <span>​Back​</span>​
+    <meta charset="UTF-8">
+    <title>Set Up Phone Number</title>
+    <link rel="stylesheet" href="/CryptKey/static/style.css">
+</head>
+<body>
+    <div class="content">
+        <h1>Set Up Phone Number</h1>
+        <p>Enter your phone number to receive verification codes via SMS.</p>
+        <form action="/phone_number" method="POST">
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+            </div>
+            <button type="submit">Save Phone Number</button>
+        </form>
+        <div class="back-link">
+            <a href="{{ url_for('add_device') }}">Back to Add Device</a>
+        </div>
+    </div>
+</body>
+</html>

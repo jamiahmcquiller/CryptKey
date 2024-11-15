@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Set Up Touch ID</title>
+    <link rel="stylesheet" href="/CryptKey/static/style.css">
+</head>
+<body>
+    <div class="content">
+        <h1>Set Up Touch ID</h1>
+        <p>Follow the instructions on your device to register your fingerprint.</p>
+        <form action="/touchid" method="POST">
+            <button type="submit">Register Touch ID</button>
+        </form>
+        <div class="back-link">
+            <a href="{{ url_for('add_device') }}">Back to Add Device</a>
+        </div>
+    </div>
+</body>
+</html>

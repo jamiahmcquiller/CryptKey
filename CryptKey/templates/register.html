@@ -2,28 +2,38 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <div class="content">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CryptKey Logo">
+        </div>
         <form action="/register" method="POST" class="input-form">
             <h1>Register</h1>
             <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username" required>
+                <label for="username">Username</label>
+                <input type="text" name="username" id="username" placeholder="Enter username" required>
             </div>
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" required>
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" placeholder="Enter password" required>
             </div>
             <div class="form-group">
-                <label>Confirm Password</label>
-                <input type="password" name="confirm_password" required>
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" name="confirm_password" id="confirm_password" placeholder="Re-enter password" required>
             </div>
-            {% if message %}
-                <p style="color:red;">{{ message }}</p>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <ul class="flash-messages">
+                {% for category, message in messages %}
+                <li class="{{ category }}" style="color: {{ 'red' if category == 'error' else 'green' }};">{{ message }}</li>
+                {% endfor %}
+            </ul>
             {% endif %}
+            {% endwith %}
             <button type="submit">Register</button>
         </form>
     </div>

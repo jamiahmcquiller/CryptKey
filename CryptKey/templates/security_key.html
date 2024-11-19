@@ -4,27 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Security Key Validation</title>
-</head>
-<body>
-    <h1>Security Key Validation</h1>
-    <form id="securityKeyForm">
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" required>
-        <br>
-        <label for="securityKey">Security Key:</label>
-        <input type="text" id="securityKey" name="securityKey" required>
-        <br>
-        <button type="submit">Validate</button>
-    </form>
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script>
-        document.getElementById('securityKeyForm').addEventListener('submit', function (event) {
-            event.preventDefault();
-
+        function validateSecurityKey() {
             const username = document.getElementById('username').value;
             const securityKey = document.getElementById('securityKey').value;
 
-            fetch('http://127.0.0.1:8080/validate_key', {
+            if (!username || !securityKey) {
+                alert("Both username and security key are required!");
+                return;
+            }
+
+            fetch('http://127.0.0.1:8080/validate_security_key', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -37,15 +28,30 @@
             .then(response => response.json())
             .then(data => {
                 if (data.redirect_url) {
-                    // Redirect to the dashboard
+                    alert("Validation successful! Redirecting to your dashboard...");
                     window.location.href = data.redirect_url;
                 } else {
-                    // Show error message
                     alert(data.error || "Validation failed");
                 }
             })
-            .catch(error => console.error('Error:', error));
-        });
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred during validation.");
+            });
+        }
     </script>
+</head>
+<body>
+    <div class="content">
+        <h1>Security Key Validation</h1>
+        <p>Please enter your username and security key to validate your access.</p>
+        <form onsubmit="event.preventDefault(); validateSecurityKey();">
+            <label for="username">Username:</label>
+            <input type="text" id="username" placeholder="Enter your username" required>
+            <label for="securityKey">Security Key:</label>
+            <input type="text" id="securityKey" placeholder="Enter your security key" required>
+            <button type="submit" class="btn btn-primary">Validate</button>
+        </form>
+    </div>
 </body>
 </html>

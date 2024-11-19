@@ -1,9 +1,11 @@
-from flask import Flask, render_template, request, redirect, url_for, session, send_file, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, send_file, flash, jsonify, Response
 from flask_socketio import SocketIO, emit
 import pyotp
 import qrcode
 import hashlib
 from io import BytesIO
+import base64
+import io
 import os
 import sqlite3
 import random
@@ -16,20 +18,32 @@ socketio = SocketIO(app)
 pending_approvals = {}
 
 def init_db():
-    """Initialize the database and create tables if they don't exist."""
-    connection = sqlite3.connect("users.db")
-    cursor = connection.cursor()
-    cursor.execute('''
+    conn = sqlite3.connect('users.db')
+    cursor = conn.cursor()
+
+    # Create table if it doesn't exist
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL,
-            totp_secret TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            username TEXT UNIQUE,
+            password TEXT DEFAULT NULL,
+            security_key_hash TEXT,
+            login_key TEXT
         )
-    ''')
-    connection.commit()
-    connection.close()
+    """)
+
+    # Check if 'login_key' column exists
+    cursor.execute("PRAGMA table_info(users)")
+    columns = [column[1] for column in cursor.fetchall()]
+    if "login_key" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN login_key TEXT DEFAULT NULL")
+
+    conn = sqlite3.connect('users.db')
+    cursor = conn.cursor()
+    cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", ("test_key", "123"))
+    conn.commit()
+    conn.close()
+
 
 # User Registration
 @app.route("/register", methods=["GET", "POST"])
@@ -90,52 +104,35 @@ def add_device():
     return render_template("adddevice.html")
 
 # QR Code Login
-@app.route("/qr_login", methods=["GET", "POST"])
+@app.route('/qr_login')
 def qr_login():
-    if "username" not in session:
-        return redirect(url_for("login"))
+    login_key = ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
 
-    if request.method == "POST":
-        otp = request.form.get("otp")
-        username = session["username"]
+    # Store the login key in the database
+    conn = sqlite3.connect('users.db')
+    cursor = conn.cursor()
+    cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", (login_key, "example_user"))
+    conn.commit()
+    conn.close()
 
-        connection = sqlite3.connect("users.db")
-        cursor = connection.cursor()
-        cursor.execute("SELECT totp_secret FROM users WHERE username = ?", (username,))
-        user = cursor.fetchone()
-        connection.close()
+    # Generate the QR code
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        box_size=10,
+        border=4,
+    )
+    qr.add_data(login_key)
+    qr.make(fit=True)
 
-        if not user:
-            flash("User not found.", "error")
-            return redirect(url_for("qr_login"))
+    img = qr.make_image(fill_color="black", back_color="white")
+    img_io = io.BytesIO()
+    img.save(img_io, 'PNG')
+    img_io.seek(0)
+    qr_base64 = base64.b64encode(img_io.read()).decode('utf-8')
 
-        totp = pyotp.TOTP(user[0])
-        if totp.verify(otp):
-            flash("QR Code validated successfully!", "success")
-            return redirect(url_for("dashboard"))
-        else:
-            flash("Invalid code. Please try again.", "error")
+    return render_template('qr_login.html', qr_img=qr_base64)
 
-    # Generate a QR token for the browser
-    username = session["username"]
-    connection = sqlite3.connect("users.db")
-    cursor = connection.cursor()
-    cursor.execute("SELECT totp_secret FROM users WHERE username = ?", (username,))
-    user = cursor.fetchone()
-    connection.close()
-
-    if not user:
-        return "User not found", 404
-
-    totp_secret = user[0]
-    totp = pyotp.TOTP(totp_secret)
-    uri = totp.provisioning_uri(name=username, issuer_name="CryptKey")
-
-    qr = qrcode.make(uri)
-    qr_img = BytesIO()
-    qr.save(qr_img, "PNG")
-    qr_img.seek(0)
-    return render_template("qr_login.html", qr_img=qr_img)
 
 
 # CryptKey Authentication
@@ -174,32 +171,6 @@ def handle_auth_response(data):
         pending_approvals[username] = response
         emit("auth_status", {"username": username, "response": response}, broadcast=True)
 
-# Generate QR Code for TOTP
-@app.route("/generate_qr")
-def generate_qr():
-    if "username" not in session:
-        return redirect(url_for("login"))
-
-    username = session["username"]
-    connection = sqlite3.connect("users.db")
-    cursor = connection.cursor()
-    cursor.execute("SELECT totp_secret FROM users WHERE username = ?", (username,))
-    user = cursor.fetchone()
-    connection.close()
-
-    if not user:
-        return "User not found", 404
-
-    totp_secret = user[0]
-    totp = pyotp.TOTP(totp_secret)
-    uri = totp.provisioning_uri(name=username, issuer_name="CryptKey")
-
-    qr = qrcode.make(uri)
-    qr_img = BytesIO()
-    qr.save(qr_img, "PNG")
-    qr_img.seek(0)
-    return send_file(qr_img, mimetype="image/png")
-
 # Security Key
 @app.route("/security_key", methods=["GET", "POST"])
 def security_key():
@@ -225,32 +196,105 @@ def security_key():
 
     return render_template("security_key.html")
 
-@app.route('/validate_key', methods=['POST'])
-def validate_key():
+@app.route('/validate_security_key', methods=['POST'])
+def validate_security_key():
+    try:
+        data = request.get_json()
+        print("Incoming data for Security Key validation:", data)  # Debugging log
+
+        if not data or 'username' not in data or 'security_key' not in data:
+            return jsonify({"error": "Invalid request format"}), 400
+
+        username = data['username']
+        security_key = data['security_key']
+
+        # Validate the security key
+        conn = sqlite3.connect('users.db')
+        cursor = conn.cursor()
+        cursor.execute("SELECT security_key_hash FROM users WHERE username = ?", (username,))
+        result = cursor.fetchone()
+        conn.close()
+
+        if result:
+            stored_hash = result[0]
+            entered_hash = hashlib.sha256(security_key.encode()).hexdigest()
+            if entered_hash == stored_hash:
+                return jsonify({"message": "Validation successful", "redirect_url": "/dashboard"}), 200
+            else:
+                return jsonify({"error": "Invalid security key"}), 401
+        else:
+            return jsonify({"error": "User not found"}), 404
+    except Exception as e:
+        print("Exception occurred in /validate_security_key:", e)
+        return jsonify({"error": "An unexpected server error occurred"}), 500
+@app.route('/generate_qr', methods=['POST'])
+def generate_qr():
     data = request.get_json()
-    if not data or 'username' not in data or 'security_key' not in data:
+    username = data.get('username')
+    if not username:
+        return jsonify({"error": "Username is required"}), 400
+
+    # Generate a random login key
+    login_key = pyotp.random_base32()
+    print("Generated login_key:", login_key)
+
+    conn = sqlite3.connect('users.db')
+    cursor = conn.cursor()
+    try:
+        # Check if user exists
+        cursor.execute("SELECT username FROM users WHERE username = ?", (username,))
+        user = cursor.fetchone()
+        if not user:
+            print("User not found:", username)
+            return jsonify({"error": "User not found"}), 404
+
+        # Update the login key for the user
+        cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", (login_key, username))
+        conn.commit()
+        print("Database updated with new login_key for user:", username)
+    except sqlite3.Error as e:
+        print("Database Error:", e)
+        return jsonify({"error": "Database error occurred"}), 500
+    finally:
+        conn.close()
+
+    # Generate the QR code
+    qr = qrcode.QRCode()
+    qr.add_data(login_key)
+    qr.make(fit=True)
+    img = qr.make_image(fill='black', back_color='white')
+
+    # Convert the QR code to base64
+    buffered = io.BytesIO()
+    img.save(buffered, format="PNG")
+    qr_img_base64 = base64.b64encode(buffered.getvalue()).decode()
+
+    return jsonify({"qr_img": qr_img_base64, "login_key": login_key}), 200
+
+@app.route('/validate_qr', methods=['POST'])
+def validate_qr():
+    data = request.get_json()
+    print(f"Incoming data for QR validation: {data}")  # Debugging log
+
+    if not data or 'username' not in data or 'login_key' not in data:
         return jsonify({"error": "Invalid request format"}), 400
 
     username = data['username']
-    security_key = data['security_key']
+    login_key = data['login_key']
 
-    # Database connection and validation
     conn = sqlite3.connect('users.db')
     cursor = conn.cursor()
-    cursor.execute("SELECT security_key_hash FROM users WHERE username = ?", (username,))
+    cursor.execute("SELECT login_key FROM users WHERE username = ?", (username,))
     result = cursor.fetchone()
     conn.close()
 
-    if result:
-        stored_hash = result[0]
-        entered_hash = hashlib.sha256(security_key.encode()).hexdigest()
-        if entered_hash == stored_hash:
-            return jsonify({"message": "Validation successful", "redirect_url": "/dashboard"}), 200
-        else:
-            return jsonify({"error": "Invalid security key"}), 401
+    print(f"Database value for login_key: {result}")  # Debugging log
+
+    if result and result[0] == login_key:
+        return jsonify({"message": "Login successful", "redirect_url": "http://127.0.0.1:8080/dashboard"}), 200
     else:
-        return jsonify({"error": "User not found"}), 404
-    
+        return jsonify({"error": "Invalid login key"}), 401
+
 @app.route('/phone_number', methods=['GET', 'POST'])
 def phone_number():
     if "username" not in session:

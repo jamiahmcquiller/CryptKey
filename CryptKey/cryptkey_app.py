@@ -158,55 +158,77 @@ class CryptKeyApp(QWidget):
 
     def validate_security_key(self, username, security_key):
         try:
-            payload = {
-                "type": "security_key",
-                "username": username,
-                "security_key": security_key
-            }
-            print("Request Payload:", payload)  # Debugging log
-
+            payload = {"type": "security_key", "username": username, "security_key": security_key}
             response = requests.post("http://127.0.0.1:8080/validate_security_key", json=payload)
-            print("Response Status Code:", response.status_code)
-            print("Response Text:", response.text)  # Log raw response
 
             if response.status_code == 200:
                 result = response.json()
-                QMessageBox.information(self, "Validation Success", result.get("message", "Validation successful!"))
+                if result.get("redirect_url"):
+                    webbrowser.open(result["redirect_url"])  # Redirect to the provided dashboard URL
+                else:
+                    QMessageBox.information(self, "Validation Success", "Validation successful, but no dashboard URL provided.")
             else:
-                # Handle error response
-                try:
-                    result = response.json()
-                    error_message = result.get("error", "Validation failed")
-                    QMessageBox.warning(self, "Validation Failed", error_message)
-                except ValueError:  # If JSON parsing fails
-                    QMessageBox.critical(self, "Error", f"Invalid server response: {response.text}")
+                self._handle_server_error(response)
         except Exception as e:
             QMessageBox.critical(self, "Error", f"An unexpected error occurred: {e}")
 
     def validate_login_key(self, username, login_key):
         try:
-            payload = {
-                "username": username,
-                "login_key": login_key
-            }
-            print(f"Validating login key for username: {username}")  # Debugging log
-            print(f"Payload: {payload}")  # Debugging log
-
+            payload = {"username": username, "login_key": login_key}
             response = requests.post("http://127.0.0.1:8080/validate_qr", json=payload)
-            print(f"Response Status: {response.status_code}, Response Text: {response.text}")  # Debugging log
 
             if response.status_code == 200:
                 result = response.json()
-                QMessageBox.information(self, "Validation Success", "Login key validated successfully! You can now log in using the same code in the browser.")
+                if result.get("redirect_url"):
+                    webbrowser.open(result["redirect_url"])  # Redirect to the provided dashboard URL
+                else:
+                    QMessageBox.information(self, "Validation Success", "QR code validated successfully, but no dashboard URL provided.")
             else:
-                try:
-                    result = response.json()
-                    error_message = result.get("error", "Validation failed")
-                    QMessageBox.warning(self, "Validation Failed", error_message)
-                except ValueError:
-                    QMessageBox.critical(self, "Error", f"Invalid server response: {response.text}")
+                self._handle_server_error(response)
         except Exception as e:
             QMessageBox.critical(self, "Error", f"An unexpected error occurred: {e}")
+
+    def _handle_server_error(self, response):
+        try:
+            result = response.json()
+            error_message = result.get("error", "Validation failed")
+            QMessageBox.warning(self, "Validation Failed", error_message)
+        except ValueError:  # If JSON parsing fails
+            QMessageBox.critical(self, "Error", f"Invalid server response: {response.text}")
+
+    def switch_to_qr_validation(self):
+        self.validate_key_button.setText("Validate QR Code")
+        self.validate_key_button.clicked.disconnect()
+        self.validate_key_button.clicked.connect(self.handle_validate_login_key)
+    def handle_validate_login_key(self):
+        username = self.username_input.text()
+        entered_key = self.entered_key_input.text().strip()  # Security key input
+        scanned_key = self.scanned_code_display.text().strip()  # QR key input
+
+        if not username:
+            QMessageBox.warning(self, "Input Error", "Please enter your username before validating.")
+            return
+
+        # Clear inactive fields to avoid conflicts
+        if scanned_key:  # QR validation
+            self.entered_key_input.clear()  # Clear the security key field
+        elif entered_key:  # Security key validation
+            self.scanned_code_display.clear()  # Clear the QR code field
+
+        # Determine which validation to use
+        if scanned_key:
+            print(f"Validating QR Code for user: {username}")  # Debug log
+            self.validate_login_key(username, scanned_key)
+        elif entered_key:
+            print(f"Validating Security Key for user: {username}")  # Debug log
+            self.validate_security_key(username, entered_key)
+        else:
+            QMessageBox.warning(self, "Input Error", "Please provide a key (security key or scan a QR code).")
+
+    def switch_to_security_key_validation(self):
+        self.validate_key_button.setText("Validate Security Key")
+        self.validate_key_button.clicked.disconnect()
+        self.validate_key_button.clicked.connect(self.handle_validate_login_key)
 
     def copy_security_key(self):
         clipboard = QtWidgets.QApplication.clipboard()
@@ -316,27 +338,36 @@ class CryptKeyApp(QWidget):
 
     def handle_validate_login_key(self):
         username = self.username_input.text()
-        login_key = self.scanned_code_display.text()
+        entered_key = self.entered_key_input.text().strip()  # Security key input
+        scanned_key = self.scanned_code_display.text().strip()  # QR key input
+
         if not username:
             QMessageBox.warning(self, "Input Error", "Please enter your username before validating.")
             return
-        if not login_key:
-            QMessageBox.warning(self, "Input Error", "Please scan a QR code before validating.")
-            return
 
-        self.validate_login_key(username, login_key)
+        # Clear inactive fields to avoid conflicts
+        if scanned_key:  # QR validation
+            self.entered_key_input.clear()  # Clear the security key field
+        elif entered_key:  # Security key validation
+            self.scanned_code_display.clear()  # Clear the QR code field
 
-
+        # Determine which validation to use
+        if scanned_key:
+            print(f"Validating QR Code for user: {username}")  # Debug log
+            self.validate_login_key(username, scanned_key)
+        elif entered_key:
+            print(f"Validating Security Key for user: {username}")  # Debug log
+            self.validate_security_key(username, entered_key)
+        else:
+            QMessageBox.warning(self, "Input Error", "Please provide a key (security key or scan a QR code).")
 
     def update_ui_for_login_key(self, login_key):
-    # Update the label and input field for login key validation
-        self.security_key_label.setText("Enter Login Key:")
-        self.entered_key_input.setPlaceholderText("Enter login key")
-        self.entered_key_input.setText(login_key)  # Pre-fill the login key for validation (optional)
-
-        # Change the validation button behavior
-        self.validate_key_button.setText("Validate Login Key")
-        self.validate_key_button.clicked.disconnect()  # Disconnect existing action
+        """
+        Updates the UI for login key validation after a QR code is scanned.
+        """
+        self.scanned_code_display.setText(login_key)  # Display the scanned login key
+        self.validate_key_button.setText("Validate QR Code")  # Update button text
+        self.validate_key_button.clicked.disconnect()  # Disconnect any previous actions
         self.validate_key_button.clicked.connect(self.handle_validate_login_key)  # Connect to login key validation
 
     def copy_scanned_code(self):
@@ -347,6 +378,35 @@ class CryptKeyApp(QWidget):
             QMessageBox.information(self, "Copied", "Scanned QR code copied to clipboard!")
         else:
             QMessageBox.warning(self, "Error", "No QR code data to copy.")
+    def reset_to_security_key_validation(self):
+        """
+        Reset the UI and functionality back to security key validation.
+        """
+        # Reset labels and inputs
+        self.security_key_label.setText("Your Security Key:")
+        self.security_key_display.setText("Generate a security key.")
+        self.scanned_code_label.setText("Scanned Login Key:")
+        self.scanned_code_display.clear()
+        self.username_input.clear()
+        self.entered_key_input.clear()
+
+        # Enable security key-related buttons
+        self.generate_key_button.setEnabled(True)
+        self.copy_key_button.setEnabled(True)
+        self.validate_key_button.setText("Validate Security Key")
+        self.validate_key_button.clicked.disconnect()  # Disconnect any previous actions
+        self.validate_key_button.clicked.connect(self.handle_validate_key)  # Connect to security key validation
+
+        # Clear any temporary login key
+        self.current_login_key = None
+        QMessageBox.information(self, "Reset", "Reset to security key validation.")
+
+    # Add a reset button to the UI
+        self.reset_button = QPushButton("Reset to Security Key Validation")
+        self.reset_button.clicked.connect(self.reset_to_security_key_validation)
+        self.layout.addWidget(self.reset_button)
+
+
 
     def closeEvent(self, event):
         try:

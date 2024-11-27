@@ -18,31 +18,28 @@ socketio = SocketIO(app)
 pending_approvals = {}
 
 def init_db():
-    conn = sqlite3.connect('users.db')
-    cursor = conn.cursor()
+    with sqlite3.connect('users.db') as conn:
+        cursor = conn.cursor()
 
-    # Create table if it doesn't exist
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE,
-            password TEXT DEFAULT NULL,
-            security_key_hash TEXT,
-            login_key TEXT
-        )
-    """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE,
+                password TEXT DEFAULT NULL,
+                security_key_hash TEXT,
+                login_key TEXT
+            )
+        """)
 
-    # Check if 'login_key' column exists
-    cursor.execute("PRAGMA table_info(users)")
-    columns = [column[1] for column in cursor.fetchall()]
-    if "login_key" not in columns:
-        cursor.execute("ALTER TABLE users ADD COLUMN login_key TEXT DEFAULT NULL")
-
-    conn = sqlite3.connect('users.db')
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", ("test_key", "123"))
-    conn.commit()
-    conn.close()
+        # Check if 'login_key' column exists and add it if not
+        cursor.execute("PRAGMA table_info(users)")
+        columns = [column[1] for column in cursor.fetchall()]
+        if "login_key" not in columns:
+            cursor.execute("ALTER TABLE users ADD COLUMN login_key TEXT DEFAULT NULL")
+        
+        # Example dynamic update of login_key for a user (dynamic username needed here)
+        cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", ("test_key", "123"))
+        conn.commit()
 
 @app.route('/')
 def home():
@@ -53,7 +50,6 @@ def welcome():
     return render_template('welcome.html')
 
 
-# User Registration
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -67,14 +63,13 @@ def register():
 
         totp_secret = pyotp.random_base32()
         try:
-            connection = sqlite3.connect("users.db")
-            cursor = connection.cursor()
-            cursor.execute(
-                "INSERT INTO users (username, password, totp_secret) VALUES (?, ?, ?)",
-                (username, password, totp_secret),
-            )
-            connection.commit()
-            connection.close()
+            with sqlite3.connect("users.db") as connection:
+                cursor = connection.cursor()
+                cursor.execute(
+                    "INSERT INTO users (username, password, totp_secret) VALUES (?, ?, ?)",
+                    (username, password, totp_secret),
+                )
+                connection.commit()
             flash("Registration successful! Please log in.", "success")
             return redirect(url_for("login"))
         except sqlite3.IntegrityError:
@@ -104,32 +99,24 @@ def login():
 
     return render_template("login.html")
 
-# Add Device
 @app.route("/add_device", methods=["GET"])
 def add_device():
     if "username" not in session:
         return redirect(url_for("login"))
     return render_template("adddevice.html")
 
-# QR Code Login
 @app.route('/qr_login')
 def qr_login():
     login_key = ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
 
-    # Store the login key in the database
-    conn = sqlite3.connect('users.db')
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", (login_key, "example_user"))
-    conn.commit()
-    conn.close()
+    # Store the login key in the database (make this dynamic)
+    with sqlite3.connect('users.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", (login_key, "example_user"))
+        conn.commit()
 
     # Generate the QR code
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_L,
-        box_size=10,
-        border=4,
-    )
+    qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=10, border=4)
     qr.add_data(login_key)
     qr.make(fit=True)
 
@@ -140,7 +127,6 @@ def qr_login():
     qr_base64 = base64.b64encode(img_io.read()).decode('utf-8')
 
     return render_template('qr_login.html', qr_img=qr_base64)
-
 
 
 # CryptKey Authentication

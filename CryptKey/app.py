@@ -41,11 +41,7 @@ def init_db():
         cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", ("test_key", "123"))
         conn.commit()
 
-@app.route('/')
-def home():
-    return redirect(url_for('welcome'))
-
-@app.route('/welcome')
+@app.route('/',methods=["GET"])
 def welcome():
     return render_template('welcome.html')
 
@@ -85,15 +81,16 @@ def login():
         username = request.form.get("username")
         password = request.form.get("password")
 
-        conn = sqlite3.connect("users.db")
-        cursor = conn.cursor()
+        # Check credentials
+        connection = sqlite3.connect("users.db")
+        cursor = connection.cursor()
         cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
         user = cursor.fetchone()
-        conn.close()
+        connection.close()
 
         if user:
             session["username"] = username
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("add_device"))  # Redirect to 'add_device' page
         else:
             flash("Invalid username or password.", "error")
 

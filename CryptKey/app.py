@@ -44,6 +44,14 @@ def init_db():
     conn.commit()
     conn.close()
 
+@app.route('/')
+def home():
+    return redirect(url_for('welcome'))
+
+@app.route('/welcome')
+def welcome():
+    return render_template('welcome.html')
+
 
 # User Registration
 @app.route("/register", methods=["GET", "POST"])
@@ -76,21 +84,21 @@ def register():
     return render_template("register.html")
 
 # User Login
-@app.route("/", methods=["GET", "POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
 
-        connection = sqlite3.connect("users.db")
-        cursor = connection.cursor()
+        conn = sqlite3.connect("users.db")
+        cursor = conn.cursor()
         cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
         user = cursor.fetchone()
-        connection.close()
+        conn.close()
 
         if user:
             session["username"] = username
-            return redirect(url_for("add_device"))
+            return redirect(url_for("dashboard"))
         else:
             flash("Invalid username or password.", "error")
 

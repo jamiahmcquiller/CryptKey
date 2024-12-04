@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en_US" style="--white-label-border-color: #FFAFE0; --view-accent-color: #FFAFE0; --view-background-color: #fafafa;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptKey Authentication</title>
+    
+    <!-- Link to the main CSS file -->
+    <link href="main.css" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+    
+    <!-- Socket.IO CDN -->
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+    
+    <!-- Inline Styles -->
+    <style type="text/css">
+        /* Process slider styles */
+        .lf-process {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .lf-process:focus {
+            outline: none;
+            border: none;
+        }
+        .lf-process::-moz-range-track,
+        .lf-process::-ms-track {
+            cursor: pointer;
+            background: none;
+            border: none;
+            outline: none;
+        }
+        .lf-process::-webkit-slider-thumb,
+        .lf-process::-moz-range-thumb,
+        .lf-process::-ms-thumb {
+            height: 13px;
+            width: 13px;
+            border: 0;
+            border-radius: 50%;
+            background: #0fccce;
+            cursor: pointer;
+        }
+        .lf-popover {
+            position: relative;
+        }
+        .lf-popover-content {
+            display: inline-block;
+            position: absolute;
+            opacity: 1;
+            visibility: visible;
+            transform: translate(0, -10px);
+            box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
+            transition: all 0.3s cubic-bezier(0.75, -0.02, 0.2, 0.97);
+            padding: 10px;
+            background-color: #ffffff;
+        }
+        .lf-popover-content.hidden {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(0, 0px);
+        }
+        .lf-color-picker {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            height: 90px;
+        }
+        .lf-color-component {
+            display: flex;
+            flex-direction: row;
+            font-size: 12px;
+            align-items: center;
+        }
+        .lf-color-preview {
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>CryptKey Authentication</h1>
+    <p id="status">Waiting for approval...</p>
+
+    <!-- WebSocket Script -->
+    <script>
+        const socket = io(); // Connect to WebSocket server
+        const username = "{{ username }}";
+
+        // Listen for approval or denial from the CryptKey app
+        socket.on("auth_response", (data) => {
+            if (data.username === username) {
+                if (data.response === "approved") {
+                    alert("Login approved! Redirecting...");
+                    window.location.href = "/dashboard";
+                } else if (data.response === "denied") {
+                    alert("Login denied.");
+                    window.location.href = "/";
+                }
+            }
+        });
+    </script>
+</body>
+</html>

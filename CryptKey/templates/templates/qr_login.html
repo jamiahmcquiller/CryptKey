@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        function validateLoginKey() {
+            const username = document.getElementById('username').value;
+            const loginKey = document.getElementById('loginKey').value;
+
+            if (!username || !loginKey) {
+                alert("Both username and login key are required!");
+                return;
+            }
+
+            fetch('http://127.0.0.1:8080/validate_qr', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    login_key: loginKey
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert(data.error || "Validation failed");
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+</head>
+<body>
+    <div class="content">
+        <h1>QR Code Login</h1>
+        <p>Scan the QR code below with your app</p>
+        <div class="qr-code">
+            <img src="data:image/png;base64,{{ qr_img }}" alt="QR Code">
+        </div>
+    </div>
+</body>
+</html>

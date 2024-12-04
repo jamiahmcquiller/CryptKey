@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en_US" style="--white-label-border-color: #FFAFE0; --view-accent-color: #FFAFE0; --view-background-color: #fafafa;">
+<head>
+    <meta charset="UTF-8"> <!-- Adding charset for better character encoding -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Link to the main CSS file. Ensure this path is correct relative to your HTML file -->
+    <link href="main.css" rel="stylesheet">
+    
+    <!-- Favicon link - ensure the path is correct -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+
+    <title>CryptKey - Device Management</title>
+</head>
+<body>
+    <div class="app">
+        <div class="card-page-component" data-testid="education-screen-sequence-component">
+            <div class="card card--white-label uses-white-label-border-color display-flex flex-direction-column standard-card" style="border-top-color: #FFAFE0;">
+                
+                <!-- Container for logo and content alignment -->
+                <div class="enroll-screen-container display-flex flex-direction-column">
+                    
+                    <!-- Logo Section -->
+                    <div class="card-header display">
+                        <div class="logo--white-label">
+                            <img src="/Users/jamiahmcquiller/Desktop/CryptKey-main-2/CryptKey/static/images/logo.png" alt="CryptKey Logo" style="width: 150px; height: auto;">
+                        </div> <!-- Closing div for logo container -->
+                    </div>
+                    
+                    <div class="intro-icon-container display-flex">
+                        <div class="enroll-icon">
+                            <div class="lf-player-container">
+                                <div id="lottie" style="background: none; margin: 0px auto; outline: currentColor; overflow: hidden; height: 124px; width: 124px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158 158" width="158" height="158" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px);">
+                                        <defs>
+                                            <clipPath id="__lottie_element_2">
+                                                <rect width="158" height="158" x="0" y="0"></rect>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_7">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_11">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_15">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_19">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_27">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <mask id="__lottie_element_30" mask-type="alpha">
+                                                <g transform="matrix(1,0,0,1,1,1)" opacity="1" style="display: block;">
+                                                    <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                        <path fill="rgb(0,0,0)" fill-opacity="1" d="M78,156 C121.078,156 156,121.078 156,78 C156,34.922 121.078,0 78,0 C34.922,0 0,34.922 0,78 C0,121.078 34.922,156 78,156z"></path>
+                                                    </g>
+                                                </g>
+                                                
+                                            </mask>
+                                            <clipPath id="__lottie_element_35">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_39">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_49">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_58">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_62">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_66">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_70">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_74">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_78">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_82">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_146">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_154">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_158">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_162">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_166">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                            <clipPath id="__lottie_element_170">
+                                                <path d="M0,0 L158,0 L158,158 L0,158z"></path>
+                                            </clipPath>
+                                        </defs>​
+                                        <g clip-path="url(#__lottie_element_2)">
+                                            <g transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                <path fill="#FFAFE0" fill-opacity="0" d="M158,0 C158,0 158,158 158,158 C158,158 0,158 0,158 C0,158 0,0 0,0 C0,0 158,0 158,0z"></path>
+                                            </g>
+                                        </g>
+                                        
+                                        <g clip-path="url(#__lottie_element_7)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                            <g transform="matrix(1,0,0,1,1,1)" opacity="1" style="display: block;">
+                                                <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                    <path fill="rgb(249,249,249)" fill-opacity="1" d="M78,156 C121.07820892333984,156 156,121.07820892333984 156,78 C156,34.921791076660156 121.07820892333984,0 78,0 C34.921791076660156,0 0,34.921791076660156 0,78 C0,121.07820892333984 34.921791076660156,156 78,156z"></path>
+                                                </g>
+                                            </g>
+                                        </g>
+                                        
+                                        <g clip-path="url(#__lottie_element_11)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                            <g mask="url(#__lottie_element_30)" style="display: block;">
+                                                <g clip-path="url(#__lottie_element_27)" transform="matrix(1,0,0,1,0,0)" opacity="1">
+                                                    <g clip-path="url(#__lottie_element_35)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                        <g transform="matrix(1,0,0,1,1,1)" opacity="1" style="display: block;">
+                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                <path fill="rgb(0,0,0)" fill-opacity="0" d="M78,156 C121.07820892333984,156 156,121.07820892333984 156,78 C156,34.921791076660156 121.07820892333984,0 78,0 C34.921791076660156,0 0,34.921791076660156 0,78 C0,121.07820892333984 34.921791076660156,156 78,156z"></path>
+                                                            </g>
+                                                        </g>
+                                                    </g>
+                                                </g>
+                                            </g>
+                                        
+                                        <g clip-path="url(#__lottie_element_39)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                            <g clip-path="url(#__lottie_element_49)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                <g clip-path="url(#__lottie_element_58)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                    <g transform="matrix(1,0,0,1,82,40)" opacity="1" style="display: block;">
+                                                        <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                            <path fill="rgb(255,255,255)" fill-opacity="1" d="M0,5 C-3.3591068815905527e-16,2.2570810317993164 2.2570810317993164,4.4109500132107787e-16 5,0 C5,0 53,0 53,0 C55.742919921875,1.6795534407952763e-16 58,2.2570810317993164 58,5 C58,5 58,101 58,101 C58,103.742919921875 55.742919921875,106 53,106 C53,106 5,106 5,106 C2.2570810317993164,106 3.3591068815905527e-16,103.742919921875 0,101 C0,101 0,101 0,101 C0,101 0,5 0,5z"></path>
+                                                        </g>
+                                                    </g>
+                                                    <g transform="matrix(1,0,0,1,82,40)" opacity="1" style="display: block;">
+                                                        <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                          <path stroke-linecap="butt" stroke-linejoin="miter" fill-opacity="0" stroke-miterlimit="10" stroke="rgb(156,164,172)" stroke-opacity="1" stroke-width="2" d="M0,5 C-3.3591068815905527e-16,2.2570810317993164 2.2570810317993164,4.4109500132107787e-16 5,0 C5,0 53,0 53,0 C55.742919921875,1.6795534407952763e-16 58,2.2570810317993164 58,5 C58,5 58,101 58,101 C58,103.742919921875 55.742919921875,106 53,106 C53,106 5,106 5,106 C2.2570810317993164,106 3.3591068815905527e-16,103.742919921875 0,101 C0,101 0,101 0,101 C0,101 0,5 0,5z"></path>
+                                                        </g>
+                                                      </g>
+                                                      <g transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                        <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                          <path fill="rgb(0,0,0)" fill-opacity="0" d="M158,0 C158,0 158,158 158,158 C158,158 0,158 0,158 C0,158 0,0 0,0 C0,0 158,0 158,0z"></path>
+                                                        </g>
+                                                      </g>
+                                                      <g clip-path="url(#__lottie_element_62)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                        <g transform="matrix(1,0,0,1,83,44)" opacity="1" style="display: block;">
+                                                          <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                            <path fill="rgb(241,247,249)" fill-opacity="1" d="M0,1.5 C-1.0077320380073862e-16,0.6771243214607239 0.6771243214607239,1.3232850304330132e-16 1.5,0 C1.5,0 1.5,0 1.5,0 C2.322875738143921,5.038660190036931e-17 3,0.6771243214607239 3,1.5 C3,1.5 3,96.5 3,96.5 C3,97.3228759765625 2.322875738143921,98 1.5,98 C1.5,98 1.5,98 1.5,98 C0.6771243214607239,98 1.0077320380073862e-16,97.3228759765625 0,96.5 C0,96.5 0,1.5 0,1.5z"></path>
+                                                          </g>
+                                                        </g>
+                                                      </g>
+                                                      
+                                                      <g clip-path="url(#__lottie_element_66)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                        <g transform="matrix(1,0,0,1,95,121)" opacity="1" style="display: block;">
+                                                          <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                            <path fill="#FFAFE0" fill-opacity="1" d="M0,2 C-1.3436426732268823e-16,0.9028324484825134 0.9028324484825134,1.7643799523447523e-16 2,0 C2,0 30,0 30,0 C31.09716796875,6.718213366134411e-17 32,0.9028324484825134 32,2 C32,2 32,2 32,2 C32,3.097167491912842 31.09716796875,4 30,4 C30,4 2,4 2,4 C0.9028324484825134,4 1.3436426732268823e-16,3.097167491912842 0,2 C0,2 0,2 0,2 C0,2 0,2 0,2z"></path>
+                                                          </g>
+                                                        </g>
+                                                      </g>
+                                                      
+                                                      <g clip-path="url(#__lottie_element_70)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                        <g transform="matrix(1,0,0,1,95,113)" opacity="1" style="display: block;">
+                                                          <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                            <path fill="#FFAFE0" fill-opacity="1" d="M0,2 C-1.3436426732268823e-16,0.9028324484825134 0.9028324484825134,1.7643799523447523e-16 2,0 C2,0 30,0 30,0 C31.09716796875,6.718213366134411e-17 32,0.9028324484825134 32,2 C32,2 32,2 32,2 C32,3.097167491912842 31.09716796875,4 30,4 C30,4 2,4 2,4 C0.9028324484825134,4 1.3436426732268823e-16,3.097167491912842 0,2 C0,2 0,2 0,2 C0,2 0,2 0,2z"></path>
+                                                          </g>
+                                                        </g>
+                                                      </g>
+                                                      <g clip-path="url(#__lottie_element_74)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                        <g transform="matrix(1,0,0,1,91,59)" opacity="1" style="display: block;">
+                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                <path fill="rgb(227,235,240)" d="M20.5,0 C31.822,0 41,9.178 41,20.5 C41,31.822 31.822,41 20.5,41 C9.178,41 0,31.822 0,20.5 C0,9.178 9.178,0 20.5,0" />
+                                                            </g>
+                                                        </g>
+                                                        <g clip-path="url(#__lottie_element_78)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                            <g transform="matrix(1,0,0,1,103.48,67.02)" opacity="1" style="display: block;">
+                                                                <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                    <path fill="rgb(179,193,205)" d="M8.02,0 C12.45,0 16.04,3.591 16.04,8.02 C16.04,12.45 12.45,16.04 8.02,16.04 C3.59,16.04 0,12.45 0,8.02 C0,3.591 3.59,0 8.02,0" />
+                                                                </g>
+                                                            </g>
+                                                        </g>
+                                                        <g clip-path="url(#__lottie_element_82)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                            <g transform="matrix(1,0,0,1,93.94,85.74)" opacity="1" style="display: block;">
+                                                                <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                    <path fill="rgb(179,193,205)" d="M35.58,3.536 C31.493,1.375 25.336,0 18.447,0 C10.774,0 4.008,1.706 0,4.304 C3.586,10.261 10.096,14.26 17.557,14.26 C25.339,14.26 32.108,9.923 35.58,3.536" />
+                                                                </g>
+                                                            </g>
+                                                        </g>
+                                                        <g transform="matrix(1,0,0,1,82,40)" opacity="1" style="display: block;">
+                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                <path fill="rgb(0,0,0)" fill-opacity="0" d="M58,0 C58,0 58,106 58,106 C58,106 0,106 0,106 C0,106 0,0 0,0 C0,0 58,0 58,0z" />
+                                                            </g>
+                                                        </g>
+                                                        <g clip-path="url(#__lottie_element_15)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                            <g transform="matrix(1,0,0,1,1,1)" opacity="1" style="display: block;">
+                                                                <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                    <path fill="rgb(0,0,0)" fill-opacity="0" d="M78,156 C121.078,156 156,121.078 156,78 C156,34.922 121.078,0 78,0 C34.922,0 0,34.922 0,78 C0,121.078 34.922,156 78,156z" />
+                                                                </g>
+                                                            </g>
+                                                            <g transform="matrix(1,0,0,1,1,1)" opacity="1" style="display: block;">
+                                                                <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                    <path stroke-linecap="butt" stroke-linejoin="miter" fill-opacity="0" stroke="rgb(156,164,172)" stroke-opacity="1" stroke-width="2" d="M78,156 C121.078,156 156,121.078 156,78 C156,34.922 121.078,0 78,0 C34.922,0 0,34.922 0,78 C0,121.078 34.922,156 78,156z" />
+                                                                </g>
+                                                            </g>
+                                                            <g transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                    <path fill="rgb(0,0,0)" fill-opacity="0" d="M158,0 C158,0 158,158 158,158 C158,158 0,158 0,158 C0,158 0,0 0,0 C0,0 158,0 158,0z"></path>
+                                                                </g>
+                                                            </g>
+                                                            <g clip-path="url(#__lottie_element_19)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                <g clip-path="url(#__lottie_element_146)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                    <g clip-path="url(#__lottie_element_154)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                        <g transform="matrix(1,0,0,1,10,13)" opacity="1" style="display: block;">
+                                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                                <path fill="rgb(255,255,255)" fill-opacity="1" d="M0,5 C0,2.2570810317993164 2.2570810317993164,0 5,0 C5,0 55,0 55,0 C57.742919921875,0 60,2.2570810317993164 60,5 C60,5 60,69 60,69 C60,71.742919921875 57.742919921875,74 55,74 C55,74 5,74 5,74 C2.2570810317993164,74 0,71.742919921875 0,69 C0,69 0,69 0,69 C0,69 0,5 0,5z"></path>
+                                                                            </g>
+                                                                        </g>
+                                                                        <g transform="matrix(1,0,0,1,10,13)" opacity="1" style="display: block;">
+                                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                                <path stroke-linecap="butt" stroke-linejoin="miter" fill-opacity="0" stroke-miterlimit="10" stroke="rgb(156,164,172)" stroke-opacity="1" stroke-width="2" d="M0,5 C0,2.2570810317993164 2.2570810317993164,0 5,0 C5,0 55,0 55,0 C57.742919921875,0 60,2.2570810317993164 60,5 C60,5 60,69 60,69 C60,71.742919921875 57.742919921875,74 55,74 C55,74 5,74 5,74 C2.2570810317993164,74 0,71.742919921875 0,69 C0,69 0,69 0,69 C0,69 0,5 0,5z"></path>
+                                                                            </g>
+                                                                        </g>
+                                                                        <g transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                                <path fill="rgb(0,0,0)" fill-opacity="0" d="M158,0 C158,0 158,158 158,158 C158,158 0,158 0,158 C0,158 0,0 0,0 C0,0 158,0 158,0z"></path>
+                                                                            </g>
+                                                                        </g>
+                                                                    </g>
+                                                                    <g clip-path="url(#__lottie_element_158)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                        <g transform="matrix(1,0,0,1,15,52)" opacity="1" style="display: block;">
+                                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                                <path fill="#FFAFE0" fill-opacity="1" d="M0,2 C0,0.9028324484825134 0.9028324484825134,0 2,0 C2,0 48,0 48,0 C49.09716796875,0 50,0.9028324484825134 50,2 C50,2 50,10 50,10 C50,11.09716796875 49.09716796875,12 48,12 C48,12 2,12 2,12 C0.9028324484825134,12 0,11.09716796875 0,10 C0,10 0,10 0,10 C0,10 0,2 0,2z"></path>
+                                                                            </g>
+                                                                        </g>
+                                                                    </g>
+                                                                    <g clip-path="url(#__lottie_element_162)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                        <g transform="matrix(1,0,0,1,15,39)" opacity="1" style="display: block;">
+                                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                                <path fill="rgb(210,221,227)" fill-opacity="1" d="M0,1.5 C0,0.6771243214607239 0.6771243214607239,0 1.5,0 C1.5,0 30.5,0 30.5,0 C31.3228759765625,0 32,0.6771243214607239 32,1.5 C32,1.5 32,1.5 32,1.5 C32,2.322875738143921 31.3228759765625,3 30.5,3 C30.5,3 1.5,3 1.5,3 C0.6771243214607239,3 0,2.322875738143921 0,1.5 C0,1.5 0,1.5 0,1.5z"></path>
+                                                                            </g>
+                                                                        </g>
+                                                                    </g>
+                                                                    <g clip-path="url(#__lottie_element_166)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                        <g transform="matrix(1,0,0,1,15,32)" opacity="1" style="display: block;">
+                                                                            <g opacity="1" transform="matrix(1,0,0,1,0,0)">
+                                                                                <path fill="rgb(210,221,227)" fill-opacity="1" d="M0,1.5 C0,0.6771243214607239 0.6771243214607239,0 1.5,0 C1.5,0 20.5,0 20.5,0 C21.3228759765625,0 22,0.6771243214607239 22,1.5 C22,1.5 22,1.5 22,1.5 C22,2.322875738143921 21.3228759765625,3 20.5,3 C20.5,3 1.5,3 1.5,3 C0.6771243214607239,3 0,2.322875738143921 0,1.5 C0,1.5 0,1.5 0,1.5z"></path>
+                                                                            </g>
+                                                                        </g>
+                                                                    </g>
+                                                                </g>
+                                                                <g clip-path="url(#__lottie_element_170)" transform="matrix(1,0,0,1,0,0)" opacity="1" style="display: block;">
+                                                                    <g transform="matrix(1,0,0,1,15,20)" opacity="1" style="display: block;">
+                                                                        <path fill="rgb(227,235,240)" fill-opacity="1" d="M3.998992443084717,8 C1.7904282808303833,8 0,6.209571838378906 0,4 C0,1.791435718536377 1.7904282808303833,0 3.998992443084717,0 C6.208564281463623,0 8,1.791435718536377 8,4 C8,6.209571838378906 6.208564281463623,8 3.998992443084717,8z"></path>
+                                                                    </g>
+                                                                </g>
+                                                            </g>
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                    
+                    <!-- Welcome Header -->
+                    <div class="row display-flex">
+                        <div class="enroll-intro-header">
+                            Welcome to <span class="weight-font-bold">CryptKey</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="row display-flex">
+                        <div class="enroll-intro-description">
+                            Your organization uses CryptKey to protect your identity. Create an account to get started.
+                        </div>
+                    </div>
+                    
+                    <!-- Learn More Link -->
+                    <div class="row display-flex learn-more-about-CryptKey">
+                        <a target="_blank" href="https://guide.duo.com" rel="noopener noreferrer">Learn more about CryptKey</a>
+                        <svg class="color-pink-xdark" viewBox="0 0 32 32" width="16" height="16" preserveAspectRatio="xMinYMin meet" role="presentation" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M25.3333 24V16C25.3333 15.264 25.9293 14.6667 26.6667 14.6667C27.404 14.6667 28 15.264 28 16V24C28 26.2053 26.2053 28 24 28H8C5.79467 28 4 26.2053 4 24V8C4 5.79467 5.79467 4 8 4H16C16.7373 4 17.3333 4.59733 17.3333 5.33333C17.3333 6.06933 16.7373 6.66667 16 6.66667H8C7.264 6.66667 6.66667 7.26533 6.66667 8V24C6.66667 24.7347 7.264 25.3333 8 25.3333H24C24.736 25.3333 25.3333 24.7347 25.3333 24ZM23.4375 6.67733L21.3269 6.66667C20.5895 6.66267 19.9962 6.06267 20.0002 5.32667C20.0042 4.592 20.6002 4 21.3335 4H21.3402L26.6695 4.02667C27.4028 4.03067 27.9962 4.62533 27.9962 5.35867L28.0002 10.6653C28.0002 11.4027 27.4042 12 26.6682 12H26.6668C25.9308 12 25.3335 11.404 25.3335 10.668L25.3322 8.55333L16.9429 16.9427C16.6829 17.2027 16.3415 17.3333 16.0002 17.3333C15.6589 17.3333 15.3175 17.2027 15.0575 16.9427C14.5362 16.4213 14.5362 15.5787 15.0575 15.0573L23.4375 6.67733Z"></path>
+                        </svg>
+                    </div>
+                    
+                    <!-- Get Started Button -->
+                    <div class="next-button-container">
+                    <button>
+                        <a href="AddDevice.html" class="get-started-button">Get started</a>
+                     </button>
+                </div>
+
+                    
+        
+                </div>
+            </div>
+        </div>
+    </div>
+    
+                    </div> 
+                    <script type="text/json" id="base-data">
+                            {
+                                "xsrf_token": "f440f2dad02baf52b60efff10ae96e46",
+                                "country_list": [
+                                    {"country_name": "Ascension", "country_abbreviation": "AC", "country_code": 247},
+                                    {"country_name": "Afghanistan (افغانستان)", "country_abbreviation": "AF", "country_code": 93},
+                                    {"country_name": "Albania (Shqipëria)", "country_abbreviation": "AL", "country_code": 355},
+                                    {"country_name": "Algeria (الجزائر)", "country_abbreviation": "DZ", "country_code": 213},
+                                    {"country_name": "American Samoa (Amerika Sāmoa)", "country_abbreviation": "AS", "country_code": 1},
+                                    {"country_name": "Andorra", "country_abbreviation": "AD", "country_code": 376},
+                                    {"country_name": "Angola", "country_abbreviation": "AO", "country_code": 244},
+                                    {"country_name": "Anguilla", "country_abbreviation": "AI", "country_code": 1},
+                                    {"country_name": "Antigua and Barbuda", "country_abbreviation": "AG", "country_code": 1},
+                                    {"country_name": "Argentina", "country_abbreviation": "AR", "country_code": 54},
+                                    {"country_name": "Armenia (Հայաստան)", "country_abbreviation": "AM", "country_code": 374},
+                                    {"country_name": "Australia", "country_abbreviation": "AU", "country_code": 61},
+                                    {"country_name": "Austria (Österreich)", "country_abbreviation": "AT", "country_code": 43},
+                                    {"country_name": "Azerbaijan (Azərbaycan)", "country_abbreviation": "AZ", "country_code": 994},
+                                    {"country_name": "Bahamas", "country_abbreviation": "BS", "country_code": 1},
+                                    {"country_name": "Bahrain (البحرين)", "country_abbreviation": "BH", "country_code": 973},
+                                    {"country_name": "Bangladesh (বাংলাদেশ)", "country_abbreviation": "BD", "country_code": 880},
+                                    {"country_name": "Barbados", "country_abbreviation": "BB", "country_code": 1},
+                                    {"country_name": "Belgium (België)", "country_abbreviation": "BE", "country_code": 32},
+                                    {"country_name": "Belize", "country_abbreviation": "BZ", "country_code": 501},
+                                    {"country_name": "Benin (Bénin)", "country_abbreviation": "BJ", "country_code": 229},
+                                    {"country_name": "Bhutan (འབྲུག)", "country_abbreviation": "BT", "country_code": 975},
+                                    {"country_name": "Bolivia (Boliviana)", "country_abbreviation": "BO", "country_code": 591},
+                                    {"country_name": "Bosnia and Herzegovina (Босна и Херцеговина)", "country_abbreviation": "BA", "country_code": 387},
+                                    {"country_name": "Botswana", "country_abbreviation": "BW", "country_code": 267},
+                                    {"country_name": "Brazil (Brasil)", "country_abbreviation": "BR", "country_code": 55},
+                                    {"country_name": "Brunei (Brunei Darussalam)", "country_abbreviation": "BN", "country_code": 673},
+                                    {"country_name": "Bulgaria (България)", "country_abbreviation": "BG", "country_code": 359},
+                                    {"country_name": "Burkina Faso", "country_abbreviation": "BF", "country_code": 226},
+                                    {"country_name": "Burundi (Uburundi)", "country_abbreviation": "BI", "country_code": 257},
+                                    {"country_name": "Cabo Verde (Kabu Verdi)", "country_abbreviation": "CV", "country_code": 238},
+                                    {"country_name": "Cambodia (កម្ពុជា)", "country_abbreviation": "KH", "country_code": 855},
+                                    {"country_name": "Cameroon (Cameroun)", "country_abbreviation": "CM", "country_code": 237},
+                                    {"country_name": "Canada", "country_abbreviation": "CA", "country_code": 1},
+                                    {"country_name": "Central African Republic (République Centrafricaine)", "country_abbreviation": "CF", "country_code": 236},
+                                    {"country_name": "Chad (Tchad)", "country_abbreviation": "TD", "country_code": 235},
+                                    {"country_name": "Chile", "country_abbreviation": "CL", "country_code": 56},
+                                    {"country_name": "China (中国)", "country_abbreviation": "CN", "country_code": 86},
+                                    {"country_name": "Colombia", "country_abbreviation": "CO", "country_code": 57},
+                                    {"country_name": "Comoros (الْكُمُورِيَات)", "country_abbreviation": "KM", "country_code": 269},
+                                    {"country_name": "Congo (Congo-Brazzaville)", "country_abbreviation": "CG", "country_code": 242},
+                                    {"country_name": "Congo (Democratic Republic of the Congo)", "country_abbreviation": "CD", "country_code": 243},
+                                    {"country_name": "Costa Rica", "country_abbreviation": "CR", "country_code": 506},
+                                    {"country_name": "Croatia (Hrvatska)", "country_abbreviation": "HR", "country_code": 385},
+                                    {"country_name": "Cuba", "country_abbreviation": "CU", "country_code": 53},
+                                    {"country_name": "Cyprus (Κύπρος)", "country_abbreviation": "CY", "country_code": 357},
+                                    {"country_name": "Czech Republic (Česká republika)", "country_abbreviation": "CZ", "country_code": 420},
+                                    {"country_name": "Denmark (Danmark)", "country_abbreviation": "DK", "country_code": 45},
+                                    {"country_name": "Djibouti", "country_abbreviation": "DJ", "country_code": 253},
+                                    {"country_name": "Dominica", "country_abbreviation": "DM", "country_code": 1},
+                                    {"country_name": "Dominican Republic (República Dominicana)", "country_abbreviation": "DO", "country_code": 1},
+                                    {"country_name": "Ecuador", "country_abbreviation": "EC", "country_code": 593},
+                                    {"country_name": "Egypt (مصر)", "country_abbreviation": "EG", "country_code": 20},
+                                    {"country_name": "El Salvador", "country_abbreviation": "SV", "country_code": 503},
+                                    {"country_name": "Equatorial Guinea (Guinea Ecuatorial)", "country_abbreviation": "GQ", "country_code": 240},
+                                    {"country_name": "Eritrea (إريتريا)", "country_abbreviation": "ER", "country_code": 291},
+                                    {"country_name": "Estonia (Eesti)", "country_abbreviation": "EE", "country_code": 372},
+                                    {"country_name": "Eswatini (formerly Swaziland)", "country_abbreviation": "SZ", "country_code": 268},
+                                    {"country_name": "Ethiopia (ኢትዮጵያ)", "country_abbreviation": "ET", "country_code": 251},
+                                    {"country_name": "Fiji", "country_abbreviation": "FJ", "country_code": 679},
+                                    {"country_name": "Finland (Suomi)", "country_abbreviation": "FI", "country_code": 358},
+                                    {"country_name": "France", "country_abbreviation": "FR", "country_code": 33},
+                                    {"country_name": "Gabon (Gabon)", "country_abbreviation": "GA", "country_code": 241},
+                                    {"country_name": "Gambia", "country_abbreviation": "GM", "country_code": 220},
+                                    {"country_name": "Georgia (საქართველო)", "country_abbreviation": "GE", "country_code": 995},
+                                    {"country_name": "Germany (Deutschland)", "country_abbreviation": "DE", "country_code": 49},
+                                    {"country_name": "Ghana", "country_abbreviation": "GH", "country_code": 233},
+                                    {"country_name": "Greece (Ελλάδα)", "country_abbreviation": "GR", "country_code": 30},
+                                    {"country_name": "Grenada", "country_abbreviation": "GD", "country_code": 1},
+                                    {"country_name": "Guatemala", "country_abbreviation": "GT", "country_code": 502},
+                                    {"country_name": "Guinea (Guinée)", "country_abbreviation": "GN", "country_code": 224},
+                                    {"country_name": "Guinea-Bissau (Guiné-Bissau)", "country_abbreviation": "GW", "country_code": 245},
+                                    {"country_name": "Guyana", "country_abbreviation": "GY", "country_code": 
+                            
+                            592},
+                                    {"country_name": "Haiti (Ayiti)", "country_abbreviation": "HT", "country_code": 509},
+                                    {"country_name": "Honduras", "country_abbreviation": "HN", "country_code": 504},
+                                    {"country_name": "Hungary (Magyarország)", "country_abbreviation": "HU", "country_code": 36},
+                                    {"country_name": "Iceland (Ísland)", "country_abbreviation": "IS", "country_code": 354},
+                                    {"country_name": "India (भारत)", "country_abbreviation": "IN", "country_code": 91},
+                                    {"country_name": "Indonesia (Indonesia)", "country_abbreviation": "ID", "country_code": 62},
+                                    {"country_name": "Iran (ایران)", "country_abbreviation": "IR", "country_code": 98},
+                                    {"country_name": "Iraq (العراق)", "country_abbreviation": "IQ", "country_code": 964},
+                                    {"country_name": "Ireland (Éire)", "country_abbreviation": "IE", "country_code": 353},
+                                    {"country_name": "Israel (יִשְׂרָאֵל)", "country_abbreviation": "IL", "country_code": 972},
+                                    {"country_name": "Italy (Italia)", "country_abbreviation": "IT", "country_code": 39},
+                                    {"country_name": "Jamaica", "country_abbreviation": "JM", "country_code": 1},
+                                    {"country_name": "Japan (日本)", "country_abbreviation": "JP", "country_code": 81},
+                                    {"country_name": "Jordan (الأردن)", "country_abbreviation": "JO", "country_code": 962},
+                                    {"country_name": "Kazakhstan (Қазақстан)", "country_abbreviation": "KZ", "country_code": 7},
+                                    {"country_name": "Kenya", "country_abbreviation": "KE", "country_code": 254},
+                                    {"country_name": "Kiribati", "country_abbreviation": "KI", "country_code": 686},
+                                    {"country_name": "Korea (North)", "country_abbreviation": "KP", "country_code": 850},
+                                    {"country_name": "Korea (South)", "country_abbreviation": "KR", "country_code": 82},
+                                    {"country_name": "Kuwait (الكويت)", "country_abbreviation": "KW", "country_code": 965},
+                                    {"country_name": "Kyrgyzstan (Кыргызстан)", "country_abbreviation": "KG", "country_code": 996},
+                                    {"country_name": "Laos (ລາວ)", "country_abbreviation": "LA", "country_code": 856},
+                                    {"country_name": "Latvia (Latvija)", "country_abbreviation": "LV", "country_code": 371},
+                                    {"country_name": "Lebanon (لبنان)", "country_abbreviation": "LB", "country_code": 961},
+                                    {"country_name": "Lesotho", "country_abbreviation": "LS", "country_code": 266},
+                                    {"country_name": "Liberia", "country_abbreviation": "LR", "country_code": 231},
+                                    {"country_name": "Libya (ليبيا)", "country_abbreviation": "LY", "country_code": 218},
+                                    {"country_name": "Liechtenstein", "country_abbreviation": "LI", "country_code": 423},
+                                    {"country_name": "Lithuania (Lietuva)", "country_abbreviation": "LT", "country_code": 370},
+                                    {"country_name": "Luxembourg (Lëtzebuerg)", "country_abbreviation": "LU", "country_code": 352},
+                                    {"country_name": "Madagascar (Madagasikara)", "country_abbreviation": "MG", "country_code": 261},
+                                    {"country_name": "Malawi", "country_abbreviation": "MW", "country_code": 265},
+                                    {"country_name": "Malaysia", "country_abbreviation": "MY", "country_code": 60},
+                                    {"country_name": "Maldives (Maldives)", "country_abbreviation": "MV", "country_code": 960},
+                                    {"country_name": "Mali", "country_abbreviation": "ML", "country_code": 223},
+                                    {"country_name": "Malta", "country_abbreviation": "MT", "country_code": 356},
+                                    {"country_name": "Marshall Islands", "country_abbreviation": "MH", "country_code": 692},
+                                    {"country_name": "Mauritania (الموريتانية)", "country_abbreviation": "MR", "country_code": 222},
+                                    {"country_name": "Mauritius", "country_abbreviation": "MU", "country_code": 230},
+                                    {"country_name": "Mexico (México)", "country_abbreviation": "MX", "country_code": 52},
+                                    {"country_name": "Micronesia (Federated States of)", "country_abbreviation": "FM", "country_code": 691},
+                                    {"country_name": "Moldova (Republic of)", "country_abbreviation": "MD", "country_code": 373},
+                                    {"country_name": "Monaco", "country_abbreviation": "MC", "country_code": 377},
+                                    {"country_name": "Mongolia (Монгол)", "country_abbreviation": "MN", "country_code": 976},
+                                    {"country_name": "Montenegro (Црна Гора)", "country_abbreviation": "ME", "country_code": 382},
+                                    {"country_name": "Morocco (المغرب)", "country_abbreviation": "MA", "country_code": 212},
+                                    {"country_name": "Mozambique (Moçambique)", "country_abbreviation": "MZ", "country_code": 258},
+                                    {"country_name": "Myanmar (Burma) (မြန်မာ)", "country_abbreviation": "MM", "country_code": 95},
+                                    {"country_name": "Namibia", "country_abbreviation": "NA", "country_code": 264},
+                                    {"country_name": "Nauru", "country_abbreviation": "NR", "country_code": 674},
+                                    {"country_name": "Nepal (नेपाल)", "country_abbreviation": "NP", "country_code": 977},
+                                    {"country_name": "Netherlands (Nederland)", "country_abbreviation": "NL", "country_code": 31},
+                                    {"country_name": "New Zealand", "country_abbreviation": "NZ", "country_code": 64},
+                                    {"country_name": "Nicaragua", "country_abbreviation": "NI", "country_code": 505},
+                                    {"country_name": "Niger (Nijar)", "country_abbreviation": "NE", "country_code": 227},
+                                    {"country_name": "Nigeria", "country_abbreviation": "NG", "country_code": 234},
+                                    {"country_name": "North Macedonia (Северна Македонија)", "country_abbreviation": "MK", "country_code": 389},
+                                    {"country_name": "Northern Mariana Islands", "country_abbreviation": "MP", "country_code": 1},
+                                    {"country_name": "Norway (Norge)", "country_abbreviation": "NO", "country_code": 47},
+                                    {"country_name": "Oman (عمان)", "country_abbreviation": "OM", "country_code": 968},
+                                    {"country_name": "Pakistan (پاکستان)", "country_abbreviation": "PK", "country_code": 92},
+                                    {"country_name": "Palau", "country_abbreviation": "PW", "country_code": 680},
+                                    {"country_name": "Palestine (فلسطين)", "country_abbreviation": "PS", "country_code": 970},
+                                    {"country_name": "Panama (Panamá)", "country_abbreviation": "PA", "country_code": 507},
+                                    {"country_name": "Papua New Guinea", "country_abbreviation": "PG", "country_code": 675},
+                                    {"country_name": "Paraguay", "country_abbreviation": "PY", "country_code": 595},
+                                    {"country_name": "Peru (Perú)", "country_abbreviation": "PE", "country_code": 51},
+                                    {"country_name": "Philippines", "country_abbreviation": "PH", "country_code": 63},
+                                    {"country_name": "Poland (Polska)", "country_abbreviation": "PL", "country_code": 48},
+                                    {"country_name": "Portugal", "country_abbreviation": "PT", "country_code": 351},
+                                    {"country_name": "Qatar (قطر)", "country_abbreviation": "QA", "country_code": 974},
+                                    {"country_name": "Romania", "country_abbreviation": "RO", "country_code": 40},
+                                    {"country_name": "Russia (Россия)", "country_abbreviation": "RU", "country_code": 7},
+                                    {"country_name": "Rwanda", "country_abbreviation": "RW", "country_code": 250},
+                                    {"country_name": "Saint Barthélemy (Saint-Barthélemy)", "country_abbreviation": "BL", "country_code": 590},
+                                    {"country_name": "Saint Helena", "country_abbreviation": "SH", "country_code": 290},
+                                    {"country_name": "Saint Kitts and Nevis", "country_abbreviation": "KN", "country_code": 1},
+                                    {"country_name": "Saint Lucia", "country_ab
+                            
+                            breviation": "LC", "country_code": 1},
+                                    {"country_name": "Saint Martin (Saint-Martin (partie française))", "country_abbreviation": "MF", "country_code": 590},
+                                    {"country_name": "Saint Pierre and Miquelon (Saint-Pierre-et-Miquelon)", "country_abbreviation": "PM", "country_code": 508},
+                                    {"country_name": "Saint Vincent and the Grenadines", "country_abbreviation": "VC", "country_code": 1},
+                                    {"country_name": "Samoa (Sāmoa)", "country_abbreviation": "WS", "country_code": 685},
+                                    {"country_name": "San Marino", "country_abbreviation": "SM", "country_code": 378},
+                                    {"country_name": "Sao Tome and Principe (São Tomé e Príncipe)", "country_abbreviation": "ST", "country_code": 239},
+                                    {"country_name": "Saudi Arabia (المملكة العربية السعودية)", "country_abbreviation": "SA", "country_code": 966},
+                                    {"country_name": "Senegal (Sénégal)", "country_abbreviation": "SN", "country_code": 221},
+                                    {"country_name": "Serbia (Србија)", "country_abbreviation": "RS", "country_code": 381},
+                                    {"country_name": "Seychelles", "country_abbreviation": "SC", "country_code": 248},
+                                    {"country_name": "Sierra Leone", "country_abbreviation": "SL", "country_code": 232},
+                                    {"country_name": "Singapore", "country_abbreviation": "SG", "country_code": 65},
+                                    {"country_name": "Slovakia (Slovensko)", "country_abbreviation": "SK", "country_code": 421},
+                                    {"country_name": "Slovenia (Slovenija)", "country_abbreviation": "SI", "country_code": 386},
+                                    {"country_name": "Solomon Islands", "country_abbreviation": "SB", "country_code": 677},
+                                    {"country_name": "Somalia (Soomaaliya)", "country_abbreviation": "SO", "country_code": 252},
+                                    {"country_name": "South Africa", "country_abbreviation": "ZA", "country_code": 27},
+                                    {"country_name": "South Sudan", "country_abbreviation": "SS", "country_code": 211},
+                                    {"country_name": "Spain (España)", "country_abbreviation": "ES", "country_code": 34},
+                                    {"country_name": "Sri Lanka (ශ්‍රී ලංකාව)", "country_abbreviation": "LK", "country_code": 94},
+                                    {"country_name": "Sudan (السودان)", "country_abbreviation": "SD", "country_code": 249},
+                                    {"country_name": "Suriname", "country_abbreviation": "SR", "country_code": 597},
+                                    {"country_name": "Sweden (Sverige)", "country_abbreviation": "SE", "country_code": 46},
+                                    {"country_name": "Switzerland (Schweiz)", "country_abbreviation": "CH", "country_code": 41},
+                                    {"country_name": "Syria (سوريا)", "country_abbreviation": "SY", "country_code": 963},
+                                    {"country_name": "Taiwan (台灣)", "country_abbreviation": "TW", "country_code": 886},
+                                    {"country_name": "Tajikistan (Тоҷикистон)", "country_abbreviation": "TJ", "country_code": 992},
+                                    {"country_name": "Tanzania (Tanzania)", "country_abbreviation": "TZ", "country_code": 255},
+                                    {"country_name": "Thailand (ประเทศไทย)", "country_abbreviation": "TH", "country_code": 66},
+                                    {"country_name": "Timor-Leste", "country_abbreviation": "TL", "country_code": 670},
+                                    {"country_name": "Togo", "country_abbreviation": "TG", "country_code": 228},
+                                    {"country_name": "Tonga", "country_abbreviation": "TO", "country_code": 676},
+                                    {"country_name": "Trinidad and Tobago", "country_abbreviation": "TT", "country_code": 1},
+                                    {"country_name": "Tunisia (تونس)", "country_abbreviation": "TN", "country_code": 216},
+                                    {"country_name": "Turkey (Türkiye)", "country_abbreviation": "TR", "country_code": 90},
+                                    {"country_name": "Turkmenistan (Türkmenistan)", "country_abbreviation": "TM", "country_code": 993},
+                                    {"country_name": "Tuvalu", "country_abbreviation": "TV", "country_code": 688},
+                                    {"country_name": "Uganda", "country_abbreviation": "UG", "country_code": 256},
+                                    {"country_name": "Ukraine (Україна)", "country_abbreviation": "UA", "country_code": 380},
+                                    {"country_name": "United Arab Emirates (الإمارات العربية المتحدة)", "country_abbreviation": "AE", "country_code": 971},
+                                    {"country_name": "United Kingdom", "country_abbreviation": "GB", "country_code": 44},
+                                    {"country_name": "United States", "country_abbreviation": "US", "country_code": 1},
+                                    {"country_name": "Uruguay", "country_abbreviation": "UY", "country_code": 598},
+                                    {"country_name": "Uzbekistan (Oʻzbekiston)", "country_abbreviation": "UZ", "country_code": 998},
+                                    {"country_name": "Vanuatu", "country_abbreviation": "VU", "country_code": 678},
+                                    {"country_name": "Vatican City (Città del Vaticano)", "country_abbreviation": "VA", "country_code": 39},
+                                    {"country_name": "Venezuela (Venezuela)", "country_abbreviation": "VE", "country_code": 58},
+                                    {"country_name": "Vietnam (Việt Nam)", "country_abbreviation": "VN", "country_code": 84},
+                                    {"country_name": "Wallis and Futuna (Wallis et Futuna)", "country_abbreviation": "WF", "country_code": 681},
+                                    {"country_name": "Western Sahara (الصحراء الغربية)", "country_abbreviation": "EH", "country_code": 212},
+                                    {"country_name": "Yemen (اليمن)", "country_abbreviation": "YE", "country_code": 967},
+                                    {"country_name": "Zambia", "country_abbreviation": "ZM", "country_code": 260},
+                                    {"country_name": "Zimbabwe", "country_abbreviation": "ZW", "country_code": 263}
+                                ]
+                        }
+                    </script>
+                    
+    </body>
+</html>

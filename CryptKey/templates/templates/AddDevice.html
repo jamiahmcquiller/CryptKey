@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptKey - Add a Device</title>
+    
+    <!-- Favicon Link -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .card {
+            width: 360px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            text-align: center;
+        }
+
+        .header img {
+            height:80px;
+        }
+
+        .header h1 {
+            font-size: 1.25em;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+
+        .header p {
+            font-size: 0.875em;
+            color: #666;
+            margin-top: 8px;
+            margin-bottom: 0px;
+        }
+
+        .device-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-top: 1px solid #e0e0e0;
+            color: #333;
+            text-decoration: none;
+            background-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .device-option:first-child {
+            border-top: none;
+        }
+
+        .device-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .device-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .device-text {
+            flex-grow: 1;
+            padding-left: 16px;
+        }
+
+        .device-text b {
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .recommended {
+            font-size: 0.75em;
+            background-color: #e0e7ff;
+            color: #3b82f6;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 8px;
+        }
+
+        .device-text p {
+            margin: 4px 0 0;
+            font-size: 0.875em;
+            color: #555;
+        }
+
+        .arrow {
+            color: #9e9e9e;
+            font-size: 1.5em;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.875em;
+            color: #666;
+        }
+
+        .footer a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <img src="static/images/logo.png" alt="CryptKey Logo">
+            <h1>Add a Device</h1>
+            <p>Select a method to set up your two-factor authentication.</p>
+        </div>
+
+        <a href="{{ url_for('cryptkey') }}" class="device-option">
+            <div class="device-icon">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CryptKey">
+            </div>
+            <div class="device-text">
+                <b>CryptKey <span class="recommended">Recommended</span></b>
+                <p>Set up your CryptKey authenticator for 2FA</p>
+            </div>
+            <span class="arrow">&gt;</span>
+        </a>
+
+        <a href="{{ url_for('qr_login') }}" class="device-option">
+            <div class="device-icon">
+                <img src="{{ url_for('static', filename='images/qr_icon.png') }}" alt="QR Code">
+            </div>
+            <div class="device-text">
+                <b>QR Code</b>
+                <p>Log in using a QR code scanned by your device.</p>
+            </div>
+            <span class="arrow">&gt;</span>
+        </a>
+
+        <a href="{{ url_for('security_key') }}" class="device-option">
+            <div class="device-icon">
+                <img src="{{ url_for('static', filename='images/security_key_icon.png') }}" alt="Security Key">
+            </div>
+            <div class="device-text">
+                <b>Security Key</b>
+                <p>Use a physical security key for authentication</p>
+            </div>
+            <span class="arrow">&gt;</span>
+        </a>
+        
+
+
+        <a href="{{ url_for('phone_number') }}" class="device-option">
+            <div class="device-icon">
+                <img src="{{ url_for('static', filename='images/phone_icon.png') }}" alt="Phone Number">
+            </div>
+            <div class="device-text">
+                <b>Phone Number</b>
+                <p>Receive codes via text or voice call</p>
+            </div>
+            <span class="arrow">&gt;</span>
+        </a>
+
+        <a href="{{ url_for('touchid') }}" class="device-option">
+            <div class="row display-flex webauthn-icon align-flex-justify-content-center align-flex-items-center size-padding-bottom-medium">
+                <svg width="40" height="89" viewBox="0 0 88 89" fill="none" xmlns="http://www.w3.org/2000/svg" class="platform-touchid-icon undefined">
+                    <g clip-path="url(#clip0)">
+                        <path d="M42.8145 85.75C46.3017 72.2321 46.6952 58.1017 43.9657 44.4107M32.5688 84.1481C35.883 71.9202 36.3493 59.0901 33.9083 46.6584C33.6266 45.3335 33.6208 43.9626 33.8676 42.6307C34.1144 41.2988 34.6211 40.0285 35.3587 38.8924C36.0964 37.7563 37.0507 36.7767 38.167 36.0094C39.2833 35.2421 40.5398 34.7021 41.8648 34.4204C43.1897 34.1387 44.5572 34.1208 45.8891 34.3675C47.221 34.6143 48.4913 35.121 49.6274 35.8587C50.7635 36.5964 51.7431 37.5506 52.5104 38.6669C53.2777 39.7832 53.8062 41.0414 54.0879 42.3664C56.8751 56.3283 56.7303 70.7178 53.6848 84.6256M22.9924 79.9894C25.1691 71.2383 25.6947 62.1739 24.5388 53.2588M65.0382 80.0056C65.4117 77.6053 65.7079 75.1964 65.9269 72.7826M23.7252 40.7515C24.2188 38.0877 25.2322 35.5472 26.7076 33.275C28.1829 31.0028 30.0914 29.0435 32.324 27.5089C34.5566 25.9743 37.0696 24.8944 39.7196 24.331C42.3695 23.7676 45.1045 23.7316 47.7683 24.2252C50.4321 24.7187 52.9726 25.7321 55.2448 27.2075C57.517 28.6829 59.4763 30.5914 61.0109 32.824C62.5456 35.0566 63.6142 37.5709 64.1777 40.2209C65.6724 47.6645 66.4098 55.2254 66.3915 62.7892M76.4818 69.9438C77.12 59.2627 76.3838 48.5542 74.2654 38.0658C73.4205 34.0909 71.8141 30.3315 69.5124 26.9825C67.2107 23.6335 64.2718 20.7706 60.8637 18.5573C60.3028 18.193 59.731 17.8475 59.1492 17.5212M13.9625 72.7826C15.174 65.5477 15.1036 58.152 13.7273 50.9466C12.8824 46.9717 12.8426 42.8663 13.5832 38.8706C14.3237 34.8749 15.844 31.0642 18.0573 27.6561C20.2706 24.2479 23.1335 21.3091 26.4825 19.0074C29.8315 16.7056 33.6011 15.0861 37.5761 14.2412C40.5354 13.6122 43.5653 13.4217 46.5693 13.671M84.3681 35.9315C83.2416 30.6315 81.0822 25.6054 78.0132 21.14C74.9443 16.6746 71.0258 12.8575 66.4816 9.90643C61.9374 6.9554 56.8565 4.92831 51.5289 3.9409C46.2013 2.95349 40.7314 3.02509 35.4315 4.15163C30.1315 5.27816 25.1054 7.43756 20.64 10.5065C16.1746 13.5755 12.3575 17.494 9.40643 22.0381C6.4554 26.5823 4.42831 31.6633 3.4409 36.9909C2.45349 42.3185 2.52509 47.7884 3.65163 53.0883" stroke="#FFAFE0" stroke-width="4" stroke-linecap="round"></path>
+                    </g>
+                    <defs>
+                        <clipPath id="clip0">
+                            <rect width="88" height="88" fill="white" transform="translate(0 0.5)"></rect>
+                        </clipPath>
+                    </defs>
+                </svg>
+                
+            </div>
+            <div class="device-text">
+                <b>Touch ID</b>
+                <p>Use your device's biometric authentication</p>
+            </div>
+            <span class="arrow">&gt;</span>
+        </a>
+
+        <div class="footer">
+            <a href="#">Need help?</a>
+            <p>Secured by CryptKey</p>
+        </div>
+    </div>
+</body>
+</html>

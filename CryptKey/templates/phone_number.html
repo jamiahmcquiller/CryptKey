@@ -1,5 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en_US" style="--white-label-border-color: #FFAFE0; --view-accent-color: #FFAFE0; --view-background-color: #fafafa;">
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Ensure paths to resources are correct -->
+<link href="main.css" rel="stylesheet">
+<link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+<title>CryptKey</title>
+
+
+</head>
+
+<body class="uses-app-background" style="background-color: rgb(231, 233, 237);">
+    <div class="app">
+        <div class="main">
+            <div class="card card--white-label uses-white-label-border-color display-flex flex-direction-column" style="border-top-color: #FFAFE0;">
+
+                <div id="auth-view-wrapper" class="display-flex flex-direction-column flex-value-one">
+                    <div class="card__header">
+                        <div class="row display-flex">
+                            <div class="logo--white-label">
+                                <img src="CryptKey/static/images/logo.png" alt="CryptKey Logo">
+                            </div>
+                        </div>
 <head>
     <meta charset="UTF-8">
     <title>Set Up Phone Number</title>
@@ -17,7 +40,7 @@
             <button type="submit">Save Phone Number</button>
         </form>
         <div class="back-link">
-            <a href="{{ url_for('add_device') }}">Back to Add Device</a>
+            <a href="/CryptKey/templates/AddDevice.html">Back to Add Device</a>
         </div>
     </div>
 </body>

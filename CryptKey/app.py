@@ -1,22 +1,18 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, send_file, flash, jsonify
 from flask_socketio import SocketIO, emit
 import pyotp
 import qrcode
 import hashlib
+from io import BytesIO
+import base64
 import os
 import sqlite3
 import random
 import string
-import re
-import hmac
-from base64 import urlsafe_b64encode
-from hashlib import sha256
-from io import BytesIO
-import base64
-from flask import send_from_directory
+from webauthn import WebAuthnServer, WebAuthnCredential
+from webauthn.helpers import get_attestation_object, get_authentication_object
+import json
 
-
-# App setup
 app = Flask(__name__)
 app.secret_key = os.urandom(32)
 socketio = SocketIO(app, cors_allowed_origins="*")
@@ -25,7 +21,13 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 HMAC_KEY = os.getenv("HMAC_KEY", os.urandom(32))
 pending_approvals = {}
 
-# Helper functions
+# Initialize WebAuthn server and configuration
+webauthn_server = WebAuthnServer(
+    rp_name="Flask WebAuthn",
+    rp_id="localhost",
+    origin="http://localhost:8080"
+)
+
 def init_db():
     with sqlite3.connect('users.db') as conn:
         cursor = conn.cursor()
@@ -36,59 +38,25 @@ def init_db():
                 password TEXT,
                 security_key_hash TEXT,
                 login_key TEXT,
-                totp_secret TEXT
+                webauthn_credential_id TEXT
             )
         """)
+        # Check if 'login_key' column exists and add it if not
+        cursor.execute("PRAGMA table_info(users)")
+        columns = [column[1] for column in cursor.fetchall()]
+        if "login_key" not in columns:
+            cursor.execute("ALTER TABLE users ADD COLUMN login_key TEXT DEFAULT NULL")
         conn.commit()
 
-def validate_input(data, pattern):
-    return re.match(pattern, data) is not None
+        # Example dynamic update of login_key for a user (dynamic username needed here)
+        cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", ("test_key", "123"))
+        conn.commit()
 
-def verify_hmac(data, provided_hmac):
-    message = str(data).encode('utf-8')
-    calculated_hmac = hmac.new(HMAC_KEY, message, sha256).hexdigest()
-    return hmac.compare_digest(provided_hmac, calculated_hmac)
+        @app.route('/',methods=["GET"])
+        def welcome():
+            return render_template('welcome.html')
 
-@app.route('/.well-known/pki-validation/254F5591AF20259320A9BC37A9E0958F.txt')
-def serve_validation_file(filename):
-    return send_from_directory('.well-known/pki-validation', filename)
-
-# Routes
-@app.route('/', methods=["GET"])
-def welcome():
-    return render_template('welcome.html')
-
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
-        confirm_password = request.form.get("confirm_password")
-
-        if not validate_input(username, r'^[a-zA-Z0-9_]{3,20}$'):
-            flash("Invalid username format.", "error")
-            return render_template("register.html")
-
-        if password != confirm_password:
-            flash("Passwords do not match.", "error")
-            return render_template("register.html")
-
-        totp_secret = pyotp.random_base32()
-        try:
-            with sqlite3.connect("users.db") as conn:
-                cursor = conn.cursor()
-                cursor.execute(
-                    "INSERT INTO users (username, password, totp_secret) VALUES (?, ?, ?)",
-                    (username, password, totp_secret)
-                )
-                conn.commit()
-            flash("Registration successful! Please log in.", "success")
-            return redirect(url_for("login"))
-        except sqlite3.IntegrityError:
-            flash("Username already exists.", "error")
-
-    return render_template("register.html")
-
+# User Login
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -381,11 +349,148 @@ def touchid():
     return render_template('touchid.html')
 
 
+
+# User Registration
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+
+        if password != confirm_password:
+            flash("Passwords do not match.", "error")
+            return render_template("register.html")
+
+        totp_secret = pyotp.random_base32()
+        try:
+            with sqlite3.connect("users.db") as connection:
+                cursor = connection.cursor()
+                cursor.execute(
+                    "INSERT INTO users (username, password, totp_secret) VALUES (?, ?, ?)",
+                    (username, password, totp_secret),
+                )
+                connection.commit()
+            flash("Registration successful! Please log in.", "success")
+            return redirect(url_for("login"))
+        except sqlite3.IntegrityError:
+            flash("Username already exists.", "error")
+            return render_template("register.html")
+
+    return render_template("register.html")
+
+# WebAuthn Registration (Create Credential)
+@app.route("/webauthn/register", methods=["GET", "POST"])
+def webauthn_register():
+    if request.method == "POST":
+        username = request.form["username"]
+        user = get_user_by_username(username)
+
+        if not user:
+            flash("User not found.", "error")
+            return redirect(url_for("login"))
+
+        # Create WebAuthn registration options
+        challenge = webauthn_server.start_registration(
+            user_id=user['id'],
+            username=username
+        )
+        session["challenge"] = challenge
+        return render_template("webauthn_register.html", challenge=challenge)
+
+    return render_template("webauthn_register.html")
+
+# WebAuthn Credential Creation
+@app.route("/webauthn/register/finish", methods=["POST"])
+def webauthn_register_finish():
+    data = request.form
+    challenge = session.get("challenge")
+
+    if not challenge:
+        flash("No WebAuthn challenge found.", "error")
+        return redirect(url_for("webauthn_register"))
+
+    # Verify the credential response from the client
+    credential = webauthn_server.finish_registration(
+        challenge=challenge,
+        credential_data=json.loads(data["credential_data"])
+    )
+
+    # Save WebAuthn credential to database
+    with sqlite3.connect('users.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE users SET webauthn_credential_id = ? WHERE username = ?",
+            (credential.id, data["username"])
+        )
+        conn.commit()
+
+    flash("WebAuthn registration successful!", "success")
+    return redirect(url_for("login"))
+
+# WebAuthn Authentication (Start)
+@app.route("/webauthn/authenticate", methods=["GET", "POST"])
+def webauthn_authenticate():
+    if request.method == "POST":
+        username = request.form["username"]
+        user = get_user_by_username(username)
+
+        if not user:
+            flash("User not found.", "error")
+            return redirect(url_for("login"))
+
+        # Start WebAuthn authentication process
+        challenge = webauthn_server.start_authentication(user_id=user['id'], username=username)
+        session["challenge"] = challenge
+        return render_template("webauthn_authenticate.html", challenge=challenge)
+
+    return render_template("webauthn_authenticate.html")
+
+# WebAuthn Authentication (Finish)
+@app.route("/webauthn/authenticate/finish", methods=["POST"])
+def webauthn_authenticate_finish():
+    data = request.form
+    challenge = session.get("challenge")
+
+    if not challenge:
+        flash("No WebAuthn challenge found.", "error")
+        return redirect(url_for("webauthn_authenticate"))
+
+    # Verify authentication response
+    user = get_user_by_username(data["username"])
+
+    if not user:
+        flash("User not found.", "error")
+        return redirect(url_for("login"))
+
+    credential = webauthn_server.finish_authentication(
+        challenge=challenge,
+        credential_data=json.loads(data["credential_data"]),
+        user_id=user['id']
+    )
+
+    flash("WebAuthn authentication successful!", "success")
+    return redirect(url_for("dashboard"))
+
+# Helper to get user from database
+def get_user_by_username(username):
+    with sqlite3.connect("users.db") as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
+        user = cursor.fetchone()
+        if user:
+            return {
+                'id': user[0],
+                'username': user[1]
+            }
+        return None
+
+# Dashboard
 @app.route("/dashboard", methods=["GET"])
 def dashboard():
     if "username" not in session:
         return redirect(url_for("login"))
-    return "<h1>Welcome to your dashboard! 2FA was successful.</h1>"
+    return "<h1>Welcome to your dashboard! WebAuthn authentication was successful.</h1>"
 
 @app.route("/logout")
 def logout():
@@ -393,7 +498,7 @@ def logout():
     flash("Logged out successfully.", "success")
     return redirect(url_for("login"))
 
-# Main block
+# Initialize Database and WebAuthn
 if __name__ == "__main__":
     init_db()
     socketio.run(app, port=8080, debug=True)

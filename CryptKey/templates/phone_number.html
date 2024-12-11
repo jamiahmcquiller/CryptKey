@@ -1,24 +1,58 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en_US" style="--white-label-border-color: #FFAFE0; --view-accent-color: #FFAFE0; --view-background-color: #fafafa;">
 <head>
     <meta charset="UTF-8">
-    <title>Set Up Phone Number</title>
-    <link rel="stylesheet" href="/CryptKey/static/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Link to the main CSS file. Ensure this path is correct relative to your HTML file -->
+    <link href="main.css" rel="stylesheet">
+    
+    <!-- Favicon link -->
+    <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
+
+    <title>CryptKey - Device Management</title>
 </head>
-<body>
-    <div class="content">
-        <h1>Set Up Phone Number</h1>
-        <p>Enter your phone number to receive verification codes via SMS.</p>
-        <form action="/phone_number" method="POST">
-            <div class="form-group">
-                <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
-            </div>
-            <button type="submit">Save Phone Number</button>
-        </form>
-        <div class="back-link">
-            <a href="{{ url_for('add_device') }}">Back to Add Device</a>
-        </div>
-    </div>
+<body class="uses-app-background" style="background-color: rgb(231, 233, 237);">
+    <div class="app">
+        <div class="card-page-component" data-testid="education-screen-sequence-component">
+            <div class="card card--white-label uses-white-label-border-color display-flex flex-direction-column standard-card" style="border-top-color: #FFAFE0;">
+
+                <!-- Container for logo and content alignment -->
+                <div class="enroll-screen-container display-flex flex-direction-column align-items-center justify-content-center">
+
+                    <!-- Logo Section -->
+                    <div class="card-header display-flex justify-content-center">
+                        <div class="logo--white-label">
+                            <img src="CryptKey/static/images/logo.png" alt="CryptKey Logo" style="max-width: 100%; height: auto; max-width: 200px;">
+                        </div>
+                    </div>
+
+                    <!-- Main Content Section -->
+                    <div class="card-body display-flex flex-direction-column align-items-center justify-content-center" style="padding: 20px;">
+
+                        <h1 style="font-size: 24px; margin-bottom: 10px;">Set Up Phone Number</h1>
+                        <p style="text-align: center; margin-bottom: 20px; font-size: 16px; color: #555;">Enter your phone number to receive verification codes via SMS.</p>
+                        
+                        <form action="/phone_number" method="POST" style="width: 100%; max-width: 400px;">
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label for="phone" style="display: block; margin-bottom: 5px; font-size: 14px; color: #333;">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required style="width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px;">
+                            </div>
+                            <button type="submit" style="width: 100%; padding: 12px; font-size: 16px; background-color: #FFAFE0; color: white; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s;" onmouseover="this.style.backgroundColor='#f299c2'" onmouseout="this.style.backgroundColor='#FFAFE0'">
+                                Save Phone Number
+                            </button>
+                            
+                        </form>
+                        
+                        <div class="back-link" style="margin-top: 20px;">
+                            <a href="/CryptKey/templates/AddDevice.html" style="color: #FFAFE0; font-size: 14px; text-decoration: none;">Back to Add Device</a>
+                        </div>
+                    </div>
+
+                </div> <!-- Closing div for enroll-screen-container -->
+
+            </div> <!-- Closing div for card -->
+        </div> <!-- Closing div for card-page-component -->
+    </div> <!-- Closing div for app -->
 </body>
 </html>

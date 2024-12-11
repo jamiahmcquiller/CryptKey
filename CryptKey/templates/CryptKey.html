@@ -5,14 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CryptKey Authentication</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        // Function to check approval status
+        function checkApproval() {
+            fetch(window.location.href, { method: 'POST' })  // Sends POST to the same endpoint
+                .then(response => {
+                    if (response.redirected) {
+                        // Redirects automatically if the server responds with a redirect
+                        window.location.href = response.url;
+                    }
+                })
+                .catch(error => console.error("Error checking approval status:", error));
+        }
+
+        // Check the approval status every 3 seconds
+        setInterval(checkApproval, 3000);
+    </script>
 </head>
 <body>
     <div class="content">
         <h1>CryptKey Authentication</h1>
         <p>A notification has been sent to your CryptKey app. Approve or deny the login request.</p>
-        <form method="POST">
-            <button type="submit" class="btn btn-primary">Check Approval Status</button>
-        </form>
+        <p>The status will be checked automatically. No action is required.</p>
     </div>
 </body>
 </html>

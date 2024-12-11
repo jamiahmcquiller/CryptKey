@@ -5,6 +5,7 @@ import qrcode
 import hashlib
 import requests
 import webbrowser
+import socketio
 from pyzbar.pyzbar import decode, ZBarSymbol
 import cv2
 from PyQt5 import QtWidgets, QtGui, QtCore
@@ -16,9 +17,17 @@ class CryptKeyApp(QWidget):
         super().__init__()
         self.setWindowTitle("CryptKey 2FA Dashboard")
         self.setGeometry(100, 100, 400, 400)
-
+        self.sio = socketio.Client()
+        try:
+            self.sio.connect("http://127.0.0.1:8080")  # Connect to the Flask-SocketIO server
+            print("Connected to SocketIO server")
+        except Exception as e:
+            print(f"SocketIO connection failed: {e}")
+        self.sio.on("auth_request", self.handle_auth_request)
         # Initialize database
+
         self.init_db()
+       
 
         # Main layout
         self.layout = QVBoxLayout()
@@ -87,6 +96,7 @@ class CryptKeyApp(QWidget):
         self.validate_key_button = QPushButton("Validate Security Key")
         self.validate_key_button.clicked.connect(self.handle_validate_login_key)
         self.layout.addWidget(self.validate_key_button)
+    
 
         # Set layout
         self.setLayout(self.layout)
@@ -115,27 +125,49 @@ class CryptKeyApp(QWidget):
 
         self.conn.commit()
 
-
+    def handle_auth_request(self, data):
+        print("Auth request received:", data)  # Debugging log
+        username = data.get("username")
+        self.notification_label.setText(f"Login request from: {username}")
+        self.approve_button.setEnabled(True)
+        self.deny_button.setEnabled(True)
     def approve_request(self):
-        QMessageBox.information(self, "Login Approved", "You have approved the login request.")
-        self.notification_label.setText("No login requests at the moment.")
-        self.approve_button.setEnabled(False)
-        self.deny_button.setEnabled(False)
+        """Sends approval response to the server."""
+        username = self.username_input.text()  # Get username for identification
+        if not username:
+            QMessageBox.warning(self, "Input Error", "Username is missing.")
+            return
 
-        # Notify the web app of approval
-        requests.post("http://127.0.0.1:8080/cryptkey_response", json={"response": "approved"})
+        response_data = {"username": username, "response": "approved"}
+        try:
+            requests.post("http://127.0.0.1:8080/cryptkey_response", json=response_data)
+            QMessageBox.information(self, "Login Approved", "You approved the login request.")
+            self.reset_ui()
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to send response: {e}")
 
     def deny_request(self):
-        QMessageBox.warning(self, "Login Denied", "You have denied the login request.")
+        """Sends denial response to the server."""
+        username = self.username_input.text()
+        if not username:
+            QMessageBox.warning(self, "Input Error", "Username is missing.")
+            return
+
+        response_data = {"username": username, "response": "denied"}
+        try:
+            requests.post("http://127.0.0.1:8080/cryptkey_response", json=response_data)
+            QMessageBox.warning(self, "Login Denied", "You denied the login request.")
+            self.reset_ui()
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to send response: {e}")
+
+
+    def reset_auth_ui(self):
         self.notification_label.setText("No login requests at the moment.")
         self.approve_button.setEnabled(False)
         self.deny_button.setEnabled(False)
-
-        # Notify the web app of denial
-        requests.post("http://127.0.0.1:8080/cryptkey_response", json={"response": "denied"})
-
     def generate_security_key(self, username):
-        security_key = pyotp.random_base32()
+        security_key = pyotp.random_base32()  # Generate a random base32 key
         security_key_hash = hashlib.sha256(security_key.encode()).hexdigest()
 
         try:
@@ -144,10 +176,11 @@ class CryptKeyApp(QWidget):
                 (username, "default_password", security_key_hash)
             )
             self.conn.commit()
-            self.security_key_display.setText(security_key)
+            self.security_key_display.setText(security_key)  # Display the plain key to the user
             QMessageBox.information(self, "Security Key Generated", f"Your security key is: {security_key}")
         except sqlite3.Error as e:
             QMessageBox.critical(self, "Database Error", f"Failed to save security key: {e}")
+
 
     def handle_generate_key(self):
         username = self.username_input.text()
@@ -156,21 +189,21 @@ class CryptKeyApp(QWidget):
         else:
             QMessageBox.warning(self, "Input Error", "Please enter a username.")
 
-    def validate_security_key(self, username, security_key):
-        try:
-            payload = {"type": "security_key", "username": username, "security_key": security_key}
-            response = requests.post("http://127.0.0.1:8080/validate_security_key", json=payload)
+    def validate_security_key(self):
+        """Send the security key to the server for validation."""
+        username = self.username_input.text()
+        security_key = hashlib.sha256(username.encode()).hexdigest()  # Generate the security key
 
+        payload = {"username": username, "security_key": security_key}
+        try:
+            response = requests.post("http://127.0.0.1:8080/validate_security_key", json=payload)
             if response.status_code == 200:
-                result = response.json()
-                if result.get("redirect_url"):
-                    webbrowser.open(result["redirect_url"])  # Redirect to the provided dashboard URL
-                else:
-                    QMessageBox.information(self, "Validation Success", "Validation successful, but no dashboard URL provided.")
+                QMessageBox.information(self, "Success", "Security key validated successfully!")
             else:
-                self._handle_server_error(response)
+                QMessageBox.warning(self, "Failed", "Invalid security key. Please try again.")
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"An unexpected error occurred: {e}")
+            QMessageBox.critical(self, "Error", f"Failed to validate security key: {e}")
+
 
     def validate_login_key(self, username, login_key):
         try:
@@ -406,6 +439,12 @@ class CryptKeyApp(QWidget):
         self.reset_button.clicked.connect(self.reset_to_security_key_validation)
         self.layout.addWidget(self.reset_button)
 
+    def reset_ui(self):
+        """Resets the UI after responding to an auth request."""
+        self.notification_label.setText("No login requests at the moment.")
+        self.approve_button.setEnabled(False)
+        self.deny_button.setEnabled(False)
+        self.username_input.clear()
 
 
     def closeEvent(self, event):

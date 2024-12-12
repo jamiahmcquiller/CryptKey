@@ -6,11 +6,16 @@ import hashlib
 import requests
 import webbrowser
 import socketio
+from tkinter import Toplevel, Button, Tk, Frame  # Added Frame for consistency
+from tkhtmlview import HTMLLabel
 from pyzbar.pyzbar import decode, ZBarSymbol
 import cv2
 from PyQt5 import QtWidgets, QtGui, QtCore
-from PyQt5.QtWidgets import QLabel, QVBoxLayout, QPushButton, QWidget, QMessageBox, QLineEdit
+from PyQt5.QtWidgets import (
+    QLabel, QVBoxLayout, QPushButton, QWidget, QMessageBox, QLineEdit, QTextBrowser
+)
 from PyQt5.QtCore import QTimer
+
 
 class CryptKeyApp(QWidget):
     def __init__(self):
@@ -46,6 +51,13 @@ class CryptKeyApp(QWidget):
         self.deny_button.clicked.connect(self.deny_request)
         self.deny_button.setEnabled(False)
         self.layout.addWidget(self.deny_button)
+
+         # Manual Button
+        self.manual_button = QPushButton("Open App Manual")
+        self.manual_button.clicked.connect(self.open_manual)
+        self.layout.addWidget(self.manual_button)
+
+        self.setLayout(self.layout)
 
         # Security Key Section
         self.security_key_label = QLabel("Your Security Key:")
@@ -124,6 +136,51 @@ class CryptKeyApp(QWidget):
             self.cursor.execute("ALTER TABLE users ADD COLUMN login_key TEXT DEFAULT NULL")
 
         self.conn.commit()
+    def open_manual(self):
+        """Opens the manual window inside the app."""
+        self.manual_window = QWidget()
+        self.manual_window.setWindowTitle("CryptKey Manual")
+        self.manual_window.setGeometry(200, 200, 600, 400)
+
+        # Layout for the manual
+        manual_layout = QVBoxLayout()
+
+        # Manual Content
+        self.manual_content = QTextBrowser()
+        self.manual_content.setHtml("""
+        <h1>CryptKey App Manual</h1>
+        <p>Welcome to the CryptKey App! This guide explains the features and how to use the app effectively.</p>
+        <h2>1. Connecting to the Server</h2>
+        <p>Ensure the server is running at <code>http://127.0.0.1:8080</code>. The app will notify you upon successful connection.</p>
+        <h2>2. CryptKey Login Approval Requests</h2>
+        <p>When logging in, a notification will appear. You can approve or deny the login request. However you must first enter your username to verify your account.</p>
+        <h2>3. Managing Security Keys</h2>
+        <ul>
+            <li>Generate Security Keys: Use this feature to create a new key.</li>
+            <li>Validate Security Keys: Validate the key to proceed to the dashboard.*Username must be entered to validate Security Key*</li>
+            <li>Once Security Key is validated, go back to your broswer and login with Security Key.</li>
+        </ul>
+        <h2>4. Scanning QR Codes</h2>
+        <p>Scan QR codes for login validation</p>
+        <p>Once QR code is scanned the app will tell you what your login key is.</p>
+        <p>You must then validate that code like you did for the Security Key option *See Managing Security Keys section for more information*</p>
+        <p>You will automatically open up another tab in your browser containing your dashboard.</p>
+        <h2>5. Phone Verification</h2>
+        <p>Enter the verification code sent to your phone during 2FA.</p>
+        <h2>6. TouchID Authentication</h2>
+        <p>Use TouchID to securely authenticate into your account.</p>
+        <p>For further assistance, contact the administrator.</p>
+        """)
+
+        manual_layout.addWidget(self.manual_content)
+
+        # Back Button
+        back_button = QPushButton("Back to Dashboard")
+        back_button.clicked.connect(self.manual_window.close)
+        manual_layout.addWidget(back_button)
+
+        self.manual_window.setLayout(manual_layout)
+        self.manual_window.show()
 
     def handle_auth_request(self, data):
         print("Auth request received:", data)  # Debugging log

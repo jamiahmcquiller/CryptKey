@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help - CryptKey User Manual</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="content">
+        <h1>CryptKey User Manual</h1>
+        <p>Welcome to the CryptKey Help Page! Here's how to use the app:</p>
+        
+        <h2>1. Register and Login</h2>
+        <p>- Click on the "Register" button to create a new account.</p>
+        <p>- After registering, log in with your username and password.</p>
+
+        <h2>2. Adding a Device</h2>
+        <p>- Once logged in, click on the "Add Device" button to start adding devices for multi-factor authentication.</p>
+        <p>- Follow the instructions on the page to set up your QR code or security key.</p>
+
+        <h2>3. Authentication Methods</h2>
+        
+        <h3>QR Code</h3>
+        <p>- Use your CryptKey mobile app to scan the QR code displayed on the screen.</p>
+        <p>- This will generate a login key, allowing you to authenticate securely.</p>
+
+        <h3>Security Key</h3>
+        <p>- If enabled, enter your TOTP-based security key (generated from the CryptKey app) to verify your login.</p>
+        <p>- Ensure that the time on your mobile device is synced correctly to avoid validation errors.</p>
+
+        <h3>Phone Number Verification</h3>
+        <p>- Upon selecting phone number verification, a **6-digit verification code** will be sent to your registered phone number.</p>
+        <p>- Enter the code on the verification page to complete the login process.</p>
+        <p>- Ensure your registered phone number is correct and accessible.</p>
+
+        <h3>CryptKey Method</h3>
+        <p>- CryptKey method sends a **Push Notification** to your registered CryptKey desktop app.</p>
+        <p>- Approve or deny the login request directly from your CryptKey app.</p>
+        <p>- Once approved, the system will redirect you to the Dashboard.</p>
+
+        <h3>TouchID</h3>
+        <p>- If your device supports **biometric authentication**, you can use TouchID.</p>
+        <p>- Enter the TouchID code or use your fingerprint to authenticate securely.</p>
+        <p>- This method provides a seamless and secure way to access your account.</p>
+
+        <h2>4. Dashboard</h2>
+        <p>- After successful authentication, you will be redirected to the Dashboard.</p>
+        <p>- From the Dashboard, you can manage your account, view activity logs, and configure devices.</p>
+
+        <h2>5. Troubleshooting</h2>
+        <p>- If you encounter any issues with authentication, ensure that your device and app are up to date.</p>
+        <p>- For security key or phone number verification issues, check the following:</p>
+        <ul>
+            <li>Ensure the time on your mobile device is synced.</li>
+            <li>Make sure you entered the correct verification code.</li>
+            <li>Contact support if the verification SMS does not arrive.</li>
+        </ul>
+        <p>- For TouchID or CryptKey issues, ensure biometrics or notifications are enabled on your device.</p>
+
+        <h2>Need More Help?</h2>
+        <p>Contact our support team at <a href="mailto:support@cryptkey.com">support@cryptkey.com</a>.</p>
+        <p>Download the full User Manual here: 
+            <a href="{{ url_for('static', filename='user_manual.pdf') }}" target="_blank">Download PDF</a>
+        </p>
+
+        <a href="{{ url_for('welcome') }}" class="btn btn-primary">Back to Home</a>
+    </div>
+</body>
+</html>

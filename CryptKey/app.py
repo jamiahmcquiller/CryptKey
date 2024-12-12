@@ -96,6 +96,11 @@ def register():
 
     return render_template("register.html")
 
+@app.route('/help', methods=["GET"])
+def help_page():
+    return render_template("help.html")
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":

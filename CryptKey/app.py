@@ -40,11 +40,15 @@ def init_db():
                 security_key_hash TEXT,
                 login_key TEXT,
                 totp_secret,
-                phone_verification_code TEXT
-            )
+                phone_verification_code TEXT            )
         """)
+# Add phone_verification_code column if it doesn't exist
+        try:
+            cursor.execute("ALTER TABLE users ADD COLUMN phone_verification_code TEXT")
+        except sqlite3.OperationalError:
+            pass  # Column already exists, ignore error
         conn.commit()
-
+        
 def validate_input(data, pattern):
     return re.match(pattern, data) is not None
 

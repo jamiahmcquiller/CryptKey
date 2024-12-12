@@ -60,7 +60,12 @@
     color: #0b69e5;
     color:var(--color-blue-dark)
 }
-
+.flash-messages .error {
+    color: red;
+}
+.flash-messages .success {
+    color: green;
+}
 .smartphone {
     background-image:url(/static/84643b0ea79c651ea145.svg)
 }

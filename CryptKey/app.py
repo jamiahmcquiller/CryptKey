@@ -1,33 +1,34 @@
-from flask import Flask, render_template, request, redirect, url_for, session, send_file, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from flask_socketio import SocketIO, emit
 import pyotp
 import qrcode
 import hashlib
-from io import BytesIO
-import base64
 import os
 import sqlite3
 import random
 import string
-from webauthn import WebAuthnServer, WebAuthnCredential
-from webauthn.helpers import get_attestation_object, get_authentication_object
-import json
+import re
+import hmac
+from base64 import urlsafe_b64encode
+from hashlib import sha256
+from io import BytesIO
+import base64
+from flask import send_from_directory
 
+
+# App setup
 app = Flask(__name__)
 app.secret_key = os.urandom(32)
 socketio = SocketIO(app, cors_allowed_origins="*")
 
 # Constants and globals
 HMAC_KEY = os.getenv("HMAC_KEY", os.urandom(32))
+
+# Constants and globals
+HMAC_KEY = os.getenv("HMAC_KEY", os.urandom(32))
 pending_approvals = {}
 
-# Initialize WebAuthn server and configuration
-webauthn_server = WebAuthnServer(
-    rp_name="Flask WebAuthn",
-    rp_id="localhost",
-    origin="http://localhost:8080"
-)
-
+# Helper functions
 def init_db():
     with sqlite3.connect('users.db') as conn:
         cursor = conn.cursor()
@@ -38,25 +39,59 @@ def init_db():
                 password TEXT,
                 security_key_hash TEXT,
                 login_key TEXT,
-                webauthn_credential_id TEXT
+                totp_secret,
+                phone_verification_code TEXT
             )
         """)
-        # Check if 'login_key' column exists and add it if not
-        cursor.execute("PRAGMA table_info(users)")
-        columns = [column[1] for column in cursor.fetchall()]
-        if "login_key" not in columns:
-            cursor.execute("ALTER TABLE users ADD COLUMN login_key TEXT DEFAULT NULL")
         conn.commit()
 
-        # Example dynamic update of login_key for a user (dynamic username needed here)
-        cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", ("test_key", "123"))
-        conn.commit()
+def validate_input(data, pattern):
+    return re.match(pattern, data) is not None
 
-        @app.route('/',methods=["GET"])
-        def welcome():
-            return render_template('welcome.html')
+def verify_hmac(data, provided_hmac):
+    message = str(data).encode('utf-8')
+    calculated_hmac = hmac.new(HMAC_KEY, message, sha256).hexdigest()
+    return hmac.compare_digest(provided_hmac, calculated_hmac)
 
-# User Login
+@app.route('/.well-known/pki-validation/<filename>')
+def serve_validation_file(filename):
+    return send_from_directory('.well-known/pki-validation', filename)
+
+
+# Routes
+@app.route('/', methods=["GET"])
+def welcome():
+    return render_template('welcome.html')
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+
+        if not validate_input(username, r'^[a-zA-Z0-9_]{3,20}$'):
+            flash("Invalid username format.", "error")
+            return render_template("register.html")
+        elif password != confirm_password:
+            flash("Passwords do not match.", "error")
+        else:
+            totp_secret = pyotp.random_base32()
+        try:
+            with sqlite3.connect("users.db") as conn:
+                cursor = conn.cursor()
+                cursor.execute(
+                    "INSERT INTO users (username, password, totp_secret) VALUES (?, ?, ?)",
+                    (username, password, totp_secret)
+                )
+                conn.commit()
+            flash("Registration successful! Please log in.", "success")
+            return redirect(url_for("login"))
+        except sqlite3.IntegrityError:
+            flash("Username already exists.", "error")
+
+    return render_template("register.html")
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -74,10 +109,12 @@ def login():
 
         if user:
             session["username"] = username
+            print(f"DEBUG: Session created for {username}")  # Debugging session creation
             return redirect(url_for("add_device"))
         flash("Invalid username or password.", "error")
 
     return render_template("login.html")
+
 
 @app.route("/add_device", methods=["GET"])
 def add_device():
@@ -85,14 +122,19 @@ def add_device():
         return redirect(url_for("login"))
     return render_template("adddevice.html")
 
+
 @app.route('/qr_login')
 def qr_login():
+    if "username" not in session:
+        return redirect(url_for("login"))
+
     if "username" not in session:
         return redirect(url_for("login"))
 
     login_key = ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
     with sqlite3.connect('users.db') as conn:
         cursor = conn.cursor()
+        cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", (login_key, session["username"]))
         cursor.execute("UPDATE users SET login_key = ? WHERE username = ?", (login_key, session["username"]))
         conn.commit()
 
@@ -110,11 +152,13 @@ def qr_login():
 @app.route('/cryptkey', methods=["GET", "POST"])
 def cryptkey():
     """Handles approval request and monitors for approval response."""
+    """Handles approval request and monitors for approval response."""
     if "username" not in session:
         return redirect(url_for("login"))
 
     username = session["username"]
 
+    # Monitor pending approvals
     # Monitor pending approvals
     if request.method == "POST":
         response = pending_approvals.get(username)
@@ -125,15 +169,15 @@ def cryptkey():
             return redirect(url_for("login"))
 
     # Initial request triggers the notification
+    # Initial request triggers the notification
     pending_approvals[username] = None
     socketio.emit("auth_request", {"username": username})
     flash("Approval request sent. Check your CryptKey app.", "info")
     return render_template("cryptkey.html")
 
 
-@app.route('/cryptkey_response', methods=["POST"])
+@app.route("/cryptkey_response", methods=["POST"])
 def cryptkey_response():
-    """Handles approval/denial responses from the CryptKey desktop app."""
     data = request.json
     username = data.get("username")
     response = data.get("response")
@@ -142,8 +186,9 @@ def cryptkey_response():
         return jsonify({"error": "Missing username or response"}), 400
 
     if username in pending_approvals:
-        pending_approvals[username] = response  # Update the pending approval state
-        print(f"Received '{response}' for user '{username}'")  # Debugging log
+        pending_approvals[username] = response
+        print(f"Received '{response}' for user '{username}'")
+        socketio.emit("auth_status", {"username": username, "response": response})
         return jsonify({"message": f"Response '{response}' received"}), 200
 
     return jsonify({"error": "User not found"}), 404
@@ -152,13 +197,13 @@ def cryptkey_response():
 def handle_connect():
     print("Client connected to SocketIO server.")
 
+
 @socketio.on("auth_response")
 def handle_auth_response(data):
     """Receive the approval/denial response from the CryptKey app."""
     username = data.get("username")
     response = data.get("response")
-    print(f"Received response '{response}' for user '{username}'")  # Debugging log
-
+    print(f"Received response '{response}' for user '{username}'")
     if response in ["approved", "denied"]:
         pending_approvals[username] = response
         socketio.emit("auth_status", {"username": username, "response": response}, broadcast=True)
@@ -219,6 +264,7 @@ def validate_security_key():
     except Exception as e:
         print("Exception occurred in /validate_security_key:", e)
         return jsonify({"error": "An unexpected server error occurred"}), 500
+    
     
 @app.route('/generate_qr', methods=['POST'])
 def generate_qr():
@@ -288,11 +334,16 @@ def validate_qr():
     else:
         return jsonify({"error": "Invalid login key"}), 401
     
+    
 @app.route('/phone_number', methods=['GET', 'POST'])
 def phone_number():
     """Handles phone number-based 2FA."""
+    """Handles phone number-based 2FA."""
     if "username" not in session:
         return redirect(url_for("login"))
+
+    username = session["username"]
+
 
     username = session["username"]
 
@@ -325,7 +376,39 @@ def phone_number():
         conn.commit()
 
     flash("A verification code has been sent to your registered phone number.", "info")
+    phone_code = request.form.get("phone_code")
+
+        # Simulated code for validation (replace with actual SMS-based validation logic)
+    with sqlite3.connect("users.db") as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT phone_verification_code FROM users WHERE username = ?", (username,))
+        user = cursor.fetchone()
+
+        if not user:
+            flash("User not found.", "error")
+            return redirect(url_for("phone_number"))
+
+        stored_code = user[0]  # Retrieve the stored verification code
+
+        if stored_code == phone_code:
+            flash("Phone verification successful!", "success")
+            return redirect(url_for("dashboard"))
+        else:
+            flash("Invalid verification code. Please try again.", "error")
+
+    # Simulate sending a verification code to the user's phone
+    verification_code = generate_verification_code()
+    with sqlite3.connect("users.db") as conn:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET phone_verification_code = ? WHERE username = ?", (verification_code, username))
+        conn.commit()
+
+    flash("A verification code has been sent to your registered phone number.", "info")
     return render_template('phone_number.html')
+
+def generate_verification_code(length=6):
+    """Generates a random numeric verification code."""
+    return ''.join(random.choices(string.digits, k=length))
 
 def generate_verification_code(length=6):
     """Generates a random numeric verification code."""
@@ -334,9 +417,16 @@ def generate_verification_code(length=6):
 def touchid():
     if "username" not in session:
         flash("You need to log in first.", "error")
+        flash("You need to log in first.", "error")
         return redirect(url_for("login"))
 
+
     if request.method == "POST":
+        touchid_code = request.form.get("touchid_code")  # Placeholder for a biometric or Touch ID code
+
+        # Simulate validation logic for Touch ID
+        if touchid_code == "123456":  # Replace this with actual validation logic
+            flash("Touch ID authentication successful!", "success")
         touchid_code = request.form.get("touchid_code")  # Placeholder for a biometric or Touch ID code
 
         # Simulate validation logic for Touch ID
@@ -346,146 +436,10 @@ def touchid():
         else:
             flash("Invalid Touch ID verification.", "error")
 
+
     return render_template('touchid.html')
 
 
-
-# User Registration
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
-        confirm_password = request.form.get("confirm_password")
-
-        if password != confirm_password:
-            flash("Passwords do not match.", "error")
-            return render_template("register.html")
-
-        totp_secret = pyotp.random_base32()
-        try:
-            with sqlite3.connect("users.db") as connection:
-                cursor = connection.cursor()
-                cursor.execute(
-                    "INSERT INTO users (username, password, totp_secret) VALUES (?, ?, ?)",
-                    (username, password, totp_secret),
-                )
-                connection.commit()
-            flash("Registration successful! Please log in.", "success")
-            return redirect(url_for("login"))
-        except sqlite3.IntegrityError:
-            flash("Username already exists.", "error")
-            return render_template("register.html")
-
-    return render_template("register.html")
-
-# WebAuthn Registration (Create Credential)
-@app.route("/webauthn/register", methods=["GET", "POST"])
-def webauthn_register():
-    if request.method == "POST":
-        username = request.form["username"]
-        user = get_user_by_username(username)
-
-        if not user:
-            flash("User not found.", "error")
-            return redirect(url_for("login"))
-
-        # Create WebAuthn registration options
-        challenge = webauthn_server.start_registration(
-            user_id=user['id'],
-            username=username
-        )
-        session["challenge"] = challenge
-        return render_template("webauthn_register.html", challenge=challenge)
-
-    return render_template("webauthn_register.html")
-
-# WebAuthn Credential Creation
-@app.route("/webauthn/register/finish", methods=["POST"])
-def webauthn_register_finish():
-    data = request.form
-    challenge = session.get("challenge")
-
-    if not challenge:
-        flash("No WebAuthn challenge found.", "error")
-        return redirect(url_for("webauthn_register"))
-
-    # Verify the credential response from the client
-    credential = webauthn_server.finish_registration(
-        challenge=challenge,
-        credential_data=json.loads(data["credential_data"])
-    )
-
-    # Save WebAuthn credential to database
-    with sqlite3.connect('users.db') as conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            "UPDATE users SET webauthn_credential_id = ? WHERE username = ?",
-            (credential.id, data["username"])
-        )
-        conn.commit()
-
-    flash("WebAuthn registration successful!", "success")
-    return redirect(url_for("login"))
-
-# WebAuthn Authentication (Start)
-@app.route("/webauthn/authenticate", methods=["GET", "POST"])
-def webauthn_authenticate():
-    if request.method == "POST":
-        username = request.form["username"]
-        user = get_user_by_username(username)
-
-        if not user:
-            flash("User not found.", "error")
-            return redirect(url_for("login"))
-
-        # Start WebAuthn authentication process
-        challenge = webauthn_server.start_authentication(user_id=user['id'], username=username)
-        session["challenge"] = challenge
-        return render_template("webauthn_authenticate.html", challenge=challenge)
-
-    return render_template("webauthn_authenticate.html")
-
-# WebAuthn Authentication (Finish)
-@app.route("/webauthn/authenticate/finish", methods=["POST"])
-def webauthn_authenticate_finish():
-    data = request.form
-    challenge = session.get("challenge")
-
-    if not challenge:
-        flash("No WebAuthn challenge found.", "error")
-        return redirect(url_for("webauthn_authenticate"))
-
-    # Verify authentication response
-    user = get_user_by_username(data["username"])
-
-    if not user:
-        flash("User not found.", "error")
-        return redirect(url_for("login"))
-
-    credential = webauthn_server.finish_authentication(
-        challenge=challenge,
-        credential_data=json.loads(data["credential_data"]),
-        user_id=user['id']
-    )
-
-    flash("WebAuthn authentication successful!", "success")
-    return redirect(url_for("dashboard"))
-
-# Helper to get user from database
-def get_user_by_username(username):
-    with sqlite3.connect("users.db") as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
-        user = cursor.fetchone()
-        if user:
-            return {
-                'id': user[0],
-                'username': user[1]
-            }
-        return None
-
-# Dashboard
 @app.route("/dashboard", methods=["GET"])
 def dashboard():
     if "username" not in session:
@@ -498,7 +452,8 @@ def logout():
     flash("Logged out successfully.", "success")
     return redirect(url_for("login"))
 
-# Initialize Database and WebAuthn
+# Main block
 if __name__ == "__main__":
     init_db()
     socketio.run(app, port=8080, debug=True)
+

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- Link to the main CSS file. Ensure this path is correct relative to your HTML file -->
-    <link href="main.css" rel="stylesheet">
+    <link href="/static/main.css" rel="stylesheet">
     
     <!-- Favicon link - ensure the path is correct -->
     <link rel="icon" href="/static/images/favicon.ico" type="image/x-icon">
@@ -23,7 +23,7 @@
                     <!-- Logo Section -->
                     <div class="card-header display">
                         <div class="logo--white-label">
-                            <img src="/Users/jamiahmcquiller/Desktop/CryptKey-main-2/CryptKey/static/images/logo.png" alt="CryptKey Logo" style="width: 150px; height: auto;">
+                            <img src="/static/images/logo.png" alt="CryptKey Logo" style="width: 150px; height: auto;">
                         </div> <!-- Closing div for logo container -->
                     </div>
                     
@@ -295,8 +295,8 @@
                     <!-- Get Started Button -->
                     <div class="next-button-container">
                     <button>
-                        <a href="AddDevice.html" class="get-started-button">Get started</a>
-                     </button>
+                        <a href="{{ url_for('add_device') }}" class="get-started-button">Get started</a>
+                    </button>
                 </div>
 
                     

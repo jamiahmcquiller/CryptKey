@@ -5,28 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CryptKey Authentication</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script>
-        // Function to check approval status
-        function checkApproval() {
-            fetch(window.location.href, { method: 'POST' })  // Sends POST to the same endpoint
-                .then(response => {
-                    if (response.redirected) {
-                        // Redirects automatically if the server responds with a redirect
-                        window.location.href = response.url;
-                    }
-                })
-                .catch(error => console.error("Error checking approval status:", error));
-        }
 
-        // Check the approval status every 3 seconds
-        setInterval(checkApproval, 3000);
+    <!-- Include Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        const socket = io("http://127.0.0.1:8080");
+        const username = "{{ session['username'] }}";  // Ensure this matches the session username
+    
+        socket.on("connect", () => {
+            console.log("Connected to Socket.IO server.");
+        });
+    
+        socket.on("auth_status", (data) => {
+            console.log("Received 'auth_status' event:", data);  // Debugging log
+            console.log("Session username:", username);
+    
+            if (data.username === username) {
+                console.log(`Auth status for ${username}: ${data.response}`);
+                if (data.response === "approved") {
+                    console.log("Login approved! Redirecting to dashboard...");
+                    window.location.href = "/dashboard";  // Redirect
+                } else if (data.response === "denied") {
+                    console.log("Login denied. Redirecting to login...");
+                    window.location.href = "/login";  // Redirect
+                }
+            } else {
+                console.log(`Received event for a different user: ${data.username}`);
+            }
+        });
+    
+        socket.on("disconnect", () => {
+            console.warn("Socket.IO disconnected.");
+        });
+    
+        socket.on("connect_error", (error) => {
+            console.error("Socket.IO connection error:", error);
+        });
     </script>
+    
 </head>
 <body>
     <div class="content">
         <h1>CryptKey Authentication</h1>
         <p>A notification has been sent to your CryptKey app. Approve or deny the login request.</p>
-        <p>The status will be checked automatically. No action is required.</p>
+        <p>This page will update automatically once a decision has been made.</p>
     </div>
 </body>
 </html>

@@ -165,17 +165,17 @@
         
 
 
-        <a href="{{ url_for('phone_number') }}" class="device-option">
+         <!-- Email Verification Option -->
+         <a href="{{ url_for('verify_email') }}" class="device-option">
             <div class="device-icon">
-                <img src="{{ url_for('static', filename='images/phone_icon.png') }}" alt="Phone Number">
+                <img src="{{ url_for('static', filename='images/email_icon.png') }}" alt="Email Verification">
             </div>
             <div class="device-text">
-                <b>Phone Number</b>
-                <p>Receive codes via text or voice call</p>
+                <b>Email Verification</b>
+                <p>Receive a code via email to validate.</p>
             </div>
             <span class="arrow">&gt;</span>
         </a>
-
         <a href="{{ url_for('touchid') }}" class="device-option">
             <div class="row display-flex webauthn-icon align-flex-justify-content-center align-flex-items-center size-padding-bottom-medium">
                 <svg width="40" height="89" viewBox="0 0 88 89" fill="none" xmlns="http://www.w3.org/2000/svg" class="platform-touchid-icon undefined">

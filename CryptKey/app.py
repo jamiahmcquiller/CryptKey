@@ -7,6 +7,9 @@ import os
 import sqlite3
 import random
 import string
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 import re
 import hmac
 from base64 import urlsafe_b64encode
@@ -20,6 +23,13 @@ from flask import send_from_directory
 app = Flask(__name__)
 app.secret_key = os.urandom(32)
 socketio = SocketIO(app, cors_allowed_origins="*")
+
+# SMTP Configuration (Update with your email credentials)
+SMTP_SERVER = "smtp.gmail.com"
+SMTP_PORT = 587
+EMAIL_ADDRESS = "cryptkeyauth@gmail.com"  # Your sending email
+EMAIL_PASSWORD = "wjdn nsfq jopj iwwm"       # Use App Password if using Gmail
+
 
 # Constants and globals
 HMAC_KEY = os.getenv("HMAC_KEY", os.urandom(32))
@@ -39,9 +49,24 @@ def init_db():
                 password TEXT,
                 security_key_hash TEXT,
                 login_key TEXT,
-                totp_secret,
-                phone_verification_code TEXT            )
+                totp_secret TEXT,
+                email TEXT UNIQUE,  -- Make email UNIQUE
+                email_code TEXT,
+                verification_code TEXT      )
         """)
+        cursor.execute("PRAGMA table_info(users)")
+        columns = [column[1] for column in cursor.fetchall()]
+        if "verification_code" not in columns:
+            cursor.execute("ALTER TABLE users ADD COLUMN verification_code TEXT")
+            print("Added 'verification_code' column to 'users' table.")
+
+        if "email" not in columns:
+            cursor.execute("ALTER TABLE users ADD COLUMN email TEXT")
+            print("Added 'email' column to 'users' table.")
+
+        if "email_code" not in columns:
+            cursor.execute("ALTER TABLE users ADD COLUMN email_code TEXT")
+            print("Added 'email_code' column to 'users' table.")
 # Add phone_verification_code column if it doesn't exist
         try:
             cursor.execute("ALTER TABLE users ADD COLUMN phone_verification_code TEXT")
@@ -56,11 +81,71 @@ def verify_hmac(data, provided_hmac):
     message = str(data).encode('utf-8')
     calculated_hmac = hmac.new(HMAC_KEY, message, sha256).hexdigest()
     return hmac.compare_digest(provided_hmac, calculated_hmac)
+# Generate verification code
+def generate_verification_code(length=6):
+    return ''.join(random.choices("0123456789", k=length))
+
+# Send email
+def send_email(recipient_email, code):
+    sender_email = "cryptkeyauth@gmail.com"
+    sender_password = "T30#SkaF6(VpGpp"  # Replace with a secure password or app-specific password
+    subject = "Your CryptKey Verification Code"
+
+    # Email message content
+    body = f"Your CryptKey verification code is: {code}. Use this code to verify your login."
+
+    # Email setup
+    msg = MIMEMultipart()
+    msg['From'] = sender_email
+    msg['To'] = recipient_email
+    msg['Subject'] = subject
+    msg.attach(MIMEText(body, 'plain'))
+
+    try:
+        # SMTP server setup (Gmail example)
+        server = smtplib.SMTP('smtp.gmail.com', 587)
+        server.starttls()
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, recipient_email, msg.as_string())
+        server.quit()
+        print("Email sent successfully!")
+    except Exception as e:
+        print(f"Failed to send email: {e}")
 
 @app.route('/.well-known/pki-validation/<filename>')
 def serve_validation_file(filename):
     return send_from_directory('.well-known/pki-validation', filename)
 
+
+@app.route('/check_verification_status', methods=['POST'])
+def check_verification_status():
+    try:
+        data = request.get_json(force=True)  # Forcefully parse JSON
+        print(f"DEBUG: Received Payload: {data}")  # Debugging log
+
+        email = data.get("email")
+        code = data.get("code")
+
+        if not email or not code:
+            print("DEBUG: Missing email or code")  # Debug log
+            return jsonify({"error": "Email and code are required", "verified": False}), 400
+
+        with sqlite3.connect("users.db") as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT verification_code FROM users WHERE email = ?", (email,))
+            stored_code = cursor.fetchone()
+
+        if stored_code:
+            print(f"DEBUG: Stored Code: {stored_code[0]}")  # Debugging stored code
+            if code == stored_code[0]:
+                return jsonify({"verified": True}), 200
+            else:
+                return jsonify({"verified": False, "error": "Invalid code"}), 400
+        else:
+            return jsonify({"verified": False, "error": "Email not found"}), 404
+    except Exception as e:
+        print(f"DEBUG: Exception: {e}")
+        return jsonify({"error": "Failed to process request"}), 500
 
 # Routes
 @app.route('/', methods=["GET"])
@@ -131,6 +216,45 @@ def add_device():
         return redirect(url_for("login"))
     return render_template("adddevice.html")
 
+
+
+@app.route('/validate_email', methods=['GET', 'POST'])
+def validate_email():
+    if request.method == 'POST':
+        username = session.get('verify_user')
+        entered_code = request.form.get("code")
+
+        if not username:
+            flash("Session expired. Please try again.", "error")
+            return redirect(url_for('verify_email'))
+
+        with sqlite3.connect("users.db") as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT email_code FROM users WHERE username = ?", (username,))
+            stored_code = cursor.fetchone()
+
+        if stored_code and entered_code == stored_code[0]:
+            flash("Email verification successful! You can now access your dashboard.", "success")
+            session.pop('verify_user', None)
+            return redirect(url_for('dashboard'))
+        else:
+            flash("Invalid verification code. Please try again.", "error")
+    # Generate a random 6-digit verification code
+    verification_code = str(random.randint(100000, 999999))
+
+    # Store the code in the database
+    with sqlite3.connect("users.db") as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO users (email, verification_code)
+            VALUES (?, ?)
+            ON CONFLICT(email) DO UPDATE SET verification_code=excluded.verification_code
+        """, (email, verification_code))
+        conn.commit()
+
+    print(f"Stored verification code for {email}: {verification_code}")  # Debug
+
+    return render_template('validate_email.html')
 
 @app.route('/qr_login')
 def qr_login():
@@ -216,6 +340,9 @@ def handle_auth_response(data):
     if response in ["approved", "denied"]:
         pending_approvals[username] = response
         socketio.emit("auth_status", {"username": username, "response": response}, broadcast=True)
+@app.route("/validate_code", methods=["GET"], endpoint="validate_code")
+def validate_code_page():
+    return render_template("validate_code.html")
 
 # Security Key
 @app.route("/security_key", methods=["GET", "POST"])
@@ -343,7 +470,61 @@ def validate_qr():
     else:
         return jsonify({"error": "Invalid login key"}), 401
     
-    
+# Helper: Send Email
+def send_verification_email(email, code):
+    try:
+        subject = "Your CryptKey Verification Code"
+        body = f"Your verification code is: {code}. Use it to access your dashboard."
+        
+        msg = MIMEText(body)
+        msg["Subject"] = subject
+        msg["From"] = EMAIL_ADDRESS
+        msg["To"] = email
+
+        # Connect to SMTP server
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+        server.starttls()
+        server.login(EMAIL_ADDRESS, EMAIL_PASSWORD)
+        server.sendmail(EMAIL_ADDRESS, email, msg.as_string())
+        server.quit()
+        
+        print(f"Verification code sent to {email}")
+    except Exception as e:
+        print(f"Error sending email: {e}")
+        raise
+
+# Route: Email Verification Page
+@app.route("/verify_email", methods=["GET", "POST"])
+def verify_email():
+    if request.method == "POST":
+        email = request.form.get("email")  # Fetch the email from the form
+        if not email:
+            flash("Email is required.", "error")
+            return redirect(url_for("verify_email"))
+        
+        # Generate a random verification code
+        verification_code = str(random.randint(100000, 999999))
+        
+        # Save the code to the database
+        with sqlite3.connect("users.db") as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO users (email, verification_code) 
+                VALUES (?, ?) 
+                ON CONFLICT(email) DO UPDATE SET verification_code=excluded.verification_code
+            """, (email, verification_code))
+            conn.commit()
+        
+        # Send the email
+        send_verification_email(email, verification_code)
+        flash("Verification code sent to your email!", "success")
+        
+        # Save the email in the session for validation on the next page
+        session["email"] = email
+        return redirect(url_for("validate_code"))
+
+    return render_template("verify_email.html")
+
 @app.route('/phone_number', methods=['GET', 'POST'])
 def phone_number():
     """Handles phone number-based 2FA."""

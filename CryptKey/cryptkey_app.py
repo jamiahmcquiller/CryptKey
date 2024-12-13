@@ -6,10 +6,12 @@ import hashlib
 import requests
 import webbrowser
 import socketio
+from flask import Flask, request, render_template, flash, redirect, url_for, session
 from tkinter import Toplevel, Button, Tk, Frame  # Added Frame for consistency
 from tkhtmlview import HTMLLabel
 from pyzbar.pyzbar import decode, ZBarSymbol
 import cv2
+from PyQt5.QtCore import Qt
 from PyQt5 import QtWidgets, QtGui, QtCore
 from PyQt5.QtWidgets import (
     QLabel, QVBoxLayout, QPushButton, QWidget, QMessageBox, QLineEdit, QTextBrowser
@@ -58,6 +60,26 @@ class CryptKeyApp(QWidget):
         self.layout.addWidget(self.manual_button)
 
         self.setLayout(self.layout)
+         # Instruction Label
+        self.info_label = QLabel("Please enter the email and verification code.")
+        self.info_label.setAlignment(Qt.AlignCenter)
+        self.layout.addWidget(self.info_label)
+
+        # Email Input
+        self.email_label = QLabel("Email:")
+        self.email_input = QLineEdit()
+        self.email_input.setPlaceholderText("example@example.com")
+        self.email_input.setAlignment(Qt.AlignCenter)
+
+        # Code Input
+        self.code_label = QLabel("Verification Code:")
+        self.code_input = QLineEdit()
+        self.code_input.setPlaceholderText("Enter 6-digit code")
+        self.code_input.setAlignment(Qt.AlignCenter)
+
+        # Submit Button
+        self.submit_button = QPushButton("Validate Code")
+        self.submit_button.clicked.connect(self.validate_code)
 
         # Security Key Section
         self.security_key_label = QLabel("Your Security Key:")
@@ -108,7 +130,12 @@ class CryptKeyApp(QWidget):
         self.validate_key_button = QPushButton("Validate Security Key")
         self.validate_key_button.clicked.connect(self.handle_validate_login_key)
         self.layout.addWidget(self.validate_key_button)
-    
+
+        self.layout.addWidget(self.email_label)
+        self.layout.addWidget(self.email_input)
+        self.layout.addWidget(self.code_label)
+        self.layout.addWidget(self.code_input)
+        self.layout.addWidget(self.submit_button)
 
         # Set layout
         self.setLayout(self.layout)
@@ -181,6 +208,34 @@ class CryptKeyApp(QWidget):
 
         self.manual_window.setLayout(manual_layout)
         self.manual_window.show()
+    def validate_code(self):
+        email = self.email_input.text().strip().lower()
+        code = self.code_input.text().strip()
+
+        if not email or not code:
+            QMessageBox.warning(self, "Input Error", "Both email and verification code are required.")
+            return
+
+        try:
+            # Send POST request to the Flask server
+            payload = {"email": email, "code": code}
+            print(f"DEBUG: Sending payload: {payload}")  # Debugging log
+            response = requests.post("http://127.0.0.1:8080/check_verification_status", json=payload)
+
+            print(f"DEBUG: Response Status Code: {response.status_code}, Response Text: {response.text}")
+
+            if response.status_code == 200:
+                QMessageBox.information(self, "Success", "Verification successful! Redirecting to dashboard...")
+                webbrowser.open("http://127.0.0.1:8080/dashboard")
+                self.close()
+            elif response.status_code == 400:
+                QMessageBox.warning(self, "Error", "Invalid verification code. Please try again.")
+            else:
+                error_message = response.json().get("error", "Unknown error occurred.")
+                QMessageBox.critical(self, "Error", f"Failed to verify code: {error_message}")
+        except Exception as e:
+            print(f"DEBUG: Exception: {e}")
+            QMessageBox.critical(self, "Error", f"An error occurred: {e}")
 
     def handle_auth_request(self, data):
         print("Auth request received:", data)  # Debugging log

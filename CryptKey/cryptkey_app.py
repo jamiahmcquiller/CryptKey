@@ -192,8 +192,12 @@ class CryptKeyApp(QWidget):
         <p>Once QR code is scanned the app will tell you what your login key is.</p>
         <p>You must then validate that code like you did for the Security Key option *See Managing Security Keys section for more information*</p>
         <p>You will automatically open up another tab in your browser containing your dashboard.</p>
-        <h2>5. Phone Verification</h2>
-        <p>Enter the verification code sent to your phone during 2FA.</p>
+        <h2>5. Email Verification</h2>
+        <p>Email verification allows you to verify your identity using a verification code sent to your email address.</p>
+        <p>Enter your email address in the browser when prompted.</p>
+        <p>A 6-digit verification code will be sent to your email.</p>
+        <p>Open the CryptKey App and enter the email address and the verification code.</p>
+        <p>Once validated, the app will open the dashboard in your browser.</p>
         <h2>6. TouchID Authentication</h2>
         <p>Use TouchID to securely authenticate into your account.</p>
         <p>For further assistance, contact the administrator.</p>

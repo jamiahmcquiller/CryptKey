@@ -1,0 +1,10 @@
+# Machine-local credentials and generated distributions
+.env
+.env.*
+!.env.example
+*.local.conf
+__pycache__/
+*.py[cod]
+/CryptKey.zip
+/CryptKey/build/
+/CryptKey/dist/

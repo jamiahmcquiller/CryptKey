@@ -8,8 +8,8 @@ import sqlite3
 import random
 import string
 import smtplib
+import ssl
 from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 import re
 import hmac
 from base64 import urlsafe_b64encode
@@ -23,13 +23,6 @@ from flask import send_from_directory
 app = Flask(__name__)
 app.secret_key = os.urandom(32)
 socketio = SocketIO(app, cors_allowed_origins="*")
-
-# SMTP Configuration (Update with your email credentials)
-SMTP_SERVER = "smtp.gmail.com"
-SMTP_PORT = 587
-EMAIL_ADDRESS = "cryptkeyauth@gmail.com"  # Your sending email
-EMAIL_PASSWORD = "wjdn nsfq jopj iwwm"       # Use App Password if using Gmail
-
 
 # Constants and globals
 HMAC_KEY = os.getenv("HMAC_KEY", os.urandom(32))
@@ -85,32 +78,27 @@ def verify_hmac(data, provided_hmac):
 def generate_verification_code(length=6):
     return ''.join(random.choices("0123456789", k=length))
 
-# Send email
 def send_email(recipient_email, code):
-    sender_email = "cryptkeyauth@gmail.com"
-    sender_password = "T30#SkaF6(VpGpp"  # Replace with a secure password or app-specific password
-    subject = "Your CryptKey Verification Code"
+    """Send a verification message using deployment-only credentials."""
+    sender = os.environ.get("CRYPTKEY_SMTP_USER")
+    password = os.environ.get("CRYPTKEY_SMTP_PASSWORD")
+    if not sender or not password:
+        raise RuntimeError("CryptKey SMTP credentials are not configured")
 
-    # Email message content
-    body = f"Your CryptKey verification code is: {code}. Use this code to verify your login."
+    host = os.environ.get("CRYPTKEY_SMTP_HOST", "smtp.gmail.com")
+    port = int(os.environ.get("CRYPTKEY_SMTP_PORT", "587"))
+    message = MIMEText(
+        f"Your CryptKey verification code is: {code}. Use this code to verify your login.",
+        "plain",
+    )
+    message["From"] = sender
+    message["To"] = recipient_email
+    message["Subject"] = "Your CryptKey Verification Code"
+    with smtplib.SMTP(host, port, timeout=10) as server:
+        server.starttls(context=ssl.create_default_context())
+        server.login(sender, password)
+        server.send_message(message)
 
-    # Email setup
-    msg = MIMEMultipart()
-    msg['From'] = sender_email
-    msg['To'] = recipient_email
-    msg['Subject'] = subject
-    msg.attach(MIMEText(body, 'plain'))
-
-    try:
-        # SMTP server setup (Gmail example)
-        server = smtplib.SMTP('smtp.gmail.com', 587)
-        server.starttls()
-        server.login(sender_email, sender_password)
-        server.sendmail(sender_email, recipient_email, msg.as_string())
-        server.quit()
-        print("Email sent successfully!")
-    except Exception as e:
-        print(f"Failed to send email: {e}")
 
 @app.route('/.well-known/pki-validation/<filename>')
 def serve_validation_file(filename):
@@ -470,28 +458,9 @@ def validate_qr():
     else:
         return jsonify({"error": "Invalid login key"}), 401
     
-# Helper: Send Email
 def send_verification_email(email, code):
-    try:
-        subject = "Your CryptKey Verification Code"
-        body = f"Your verification code is: {code}. Use it to access your dashboard."
-        
-        msg = MIMEText(body)
-        msg["Subject"] = subject
-        msg["From"] = EMAIL_ADDRESS
-        msg["To"] = email
+    send_email(email, code)
 
-        # Connect to SMTP server
-        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
-        server.starttls()
-        server.login(EMAIL_ADDRESS, EMAIL_PASSWORD)
-        server.sendmail(EMAIL_ADDRESS, email, msg.as_string())
-        server.quit()
-        
-        print(f"Verification code sent to {email}")
-    except Exception as e:
-        print(f"Error sending email: {e}")
-        raise
 
 # Route: Email Verification Page
 @app.route("/verify_email", methods=["GET", "POST"])
@@ -515,8 +484,13 @@ def verify_email():
             """, (email, verification_code))
             conn.commit()
         
-        # Send the email
-        send_verification_email(email, verification_code)
+        # A missing configuration or failed delivery is not a success.
+        try:
+            send_verification_email(email, verification_code)
+        except (RuntimeError, ValueError, OSError, smtplib.SMTPException):
+            app.logger.warning("CryptKey verification email delivery failed")
+            flash("Verification email could not be sent. Try again later.", "error")
+            return redirect(url_for("verify_email"))
         flash("Verification code sent to your email!", "success")
         
         # Save the email in the session for validation on the next page

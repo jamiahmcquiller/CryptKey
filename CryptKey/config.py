@@ -1,9 +1,11 @@
-CLIENT_ID = 'DIXJN6NY7U6IJVD0Z3XZ'            
-CLIENT_SECRET = 'aBJPGurFmoXDrdB5lqFfOLgWrmT3Jvd4pduSbSeT'     
-API_HOSTNAME = 'api-d68f564b.duosecurity.com'   
-REDIRECT_URI = 'http://localhost:5000/callback' 
+import os
+
+CLIENT_ID = os.environ.get("CRYPTKEY_DUO_CLIENT_ID", "")
+CLIENT_SECRET = os.environ.get("CRYPTKEY_DUO_CLIENT_SECRET", "")
+API_HOSTNAME = os.environ.get("CRYPTKEY_DUO_API_HOSTNAME", "")
+REDIRECT_URI = os.environ.get("CRYPTKEY_DUO_REDIRECT_URI", "")
 DUO_CERTS = None  # Optional: Path to Duo's certs if needed
 HTTP_PROXY = None  # Optional: Set HTTP proxy if needed
 FAILMODE = 'CLOSED' 
 # Flask session management secret key
-SECRET_KEY = 'c096c0f07734c59a6379886e80e67e5e'
+SECRET_KEY = os.environ.get("CRYPTKEY_SECRET_KEY", "")

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | CryptKey</title><meta name="description" content="Locked CryptKey pricing: free personal authenticator, MFA $3, Access $6, Enterprise $9 per user per month, annual $2.50, $5, and $7.50, 30-day business trial.">
+<link rel="canonical" href="https://jamiahmcquiller.github.io/CryptKey/pricing.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "CryptKey", "url": "https://jamiahmcquiller.github.io/CryptKey/", "founder": {"@type": "Person", "name": "Jamiah McQuiller", "url": "https://jamiahmcquiller.github.io/", "sameAs": ["https://www.linkedin.com/in/jamiahmcquiller/"]}, "sameAs": ["https://jamiahmcquiller.github.io/", "https://www.linkedin.com/in/jamiahmcquiller/"]}</script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="logo" href="index.html">CRYPT<span>KEY</span></a>
+<nav class="tabs" aria-label="CryptKey site sections"><a href="index.html">Home</a><a href="products.html">Products</a><a href="pricing.html" aria-current="page">Pricing</a><a href="security.html">Security</a><a href="status.html">Status</a></nav></div></header>
+<main id="main">
+<p class="eyebrow">Pricing</p><h1>Simple pricing, serious security.</h1>
+<p class="lede">Per user, per month. These are the locked planned prices for launch. No payment can be taken today: billing is Stripe test-mode design only, live keys are refused by the code, and there are no live payments.</p>
+<div class="banner" role="note"><strong>In development, not yet live:</strong> the CryptKey backend is built and tested, but there is no live deployment yet, billing is Stripe test-mode design only with no live payments, push delivery (APNs/FCM) is disabled and credential-blocked, and native apps are not available in any app store. Pricing below is the locked planned pricing for launch.</div>
+<div class="toggle" role="group" aria-label="Billing period">
+<button type="button" id="btn-monthly" aria-pressed="true">Monthly</button>
+<button type="button" id="btn-annual" aria-pressed="false">Annual (per month, billed annually)</button></div>
+<div class="grid">
+<div class="card"><h3>Personal</h3><p class="price">Free</p><p>Standalone authenticator for personal use.</p><ul><li>TOTP codes</li><li>No business tenant required</li><li>Native apps are not available yet, so this launches with the apps</li></ul></div>
+<div class="card"><h3>CryptKey MFA</h3><p class="price">$<span data-monthly="3" data-annual="2.50">3</span> <small>per user / month</small></p><p>Essential protection for every sign-in.</p><ul><li>Verify: push with number matching and TOTP</li><li>Desktop workstation sign-in MFA</li><li>Admin console and audit logs</li><li>Recovery codes and device-loss flow</li></ul></div>
+<div class="card"><h3>CryptKey Access</h3><p class="pill">Most popular</p><p class="price">$<span data-monthly="6" data-annual="5">6</span> <small>per user / month</small></p><p>Access, verified end to end.</p><ul><li>Everything in MFA</li><li>Passkey and FIDO2 security keys</li><li>Access policy and device checks</li><li>SSO: OIDC and SAML</li></ul></div>
+<div class="card"><h3>CryptKey Enterprise</h3><p class="price">$<span data-monthly="9" data-annual="7.50">9</span> <small>per user / month</small></p><p>Control at scale.</p><ul><li>Everything in Access</li><li>Directory sync and SCIM</li><li>Extended audit retention</li><li>Priority support terms at launch</li></ul></div>
+</div>
+<h2>Locked price table</h2>
+<table><caption class="muted">CryptKey locked pricing, per user per month</caption>
+<thead><tr><th scope="col">Edition</th><th scope="col">Monthly</th><th scope="col">Annual equivalent</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Personal authenticator</th><td>Free</td><td>Free</td><td>Launches with the native apps, which are not available yet</td></tr>
+<tr><th scope="row">MFA</th><td>$3</td><td>$2.50</td><td>30-day business trial at launch</td></tr>
+<tr><th scope="row">Access</th><td>$6</td><td>$5</td><td>30-day business trial at launch</td></tr>
+<tr><th scope="row">Enterprise</th><td>$9</td><td>$7.50</td><td>30-day business trial at launch</td></tr>
+<tr><th scope="row">Government and MSP</th><td colspan="2">Quote-only</td><td>Custom pricing by quote, not self-serve</td></tr>
+<tr><th scope="row">Basic NULL login MFA</th><td colspan="2">Included</td><td>Basic NULL login MFA is included, not billed separately</td></tr>
+</tbody></table>
+<h2>Trial and billing terms, stated plainly</h2>
+<ul>
+<li><strong>30-day business trial:</strong> planned at launch for business editions. There is no live signup today because there is no live deployment yet.</li>
+<li><strong>Billing today:</strong> Stripe test-mode design only. The code refuses live keys, checkout stays disabled until configured, and no live payment has ever been taken.</li>
+<li><strong>Authentication is never blocked by billing state:</strong> trial, past-due, and cancelled states degrade administration, not sign-in verification. That behavior is tested.</li>
+<li><strong>Government and MSP:</strong> quote-only pricing.</li>
+</ul>
+<script>
+(function(){var m=document.getElementById('btn-monthly'),a=document.getElementById('btn-annual');
+function set(annual){document.querySelectorAll('[data-monthly]').forEach(function(el){el.textContent=annual?el.dataset.annual:el.dataset.monthly;});
+m.setAttribute('aria-pressed',String(!annual));a.setAttribute('aria-pressed',String(annual));}
+m.addEventListener('click',function(){set(false);});a.addEventListener('click',function(){set(true);});})();
+</script>
+</main>
+<footer><div class="foot"><p><strong>CryptKey</strong> by Jamiah McQuiller, founder. Trust nothing. Verify everything.</p>
+<p>Honest status: CryptKey is in development. The backend is built and tested, billing is Stripe test-mode design only, push delivery is disabled and credential-blocked, there is no live deployment yet, and native apps are not available in any app store. See the <a href="status.html">Status page</a> for the full labels.</p>
+<p><a href="https://jamiahmcquiller.github.io/">Founder portfolio</a> · <a href="https://www.linkedin.com/in/jamiahmcquiller/">LinkedIn</a></p></div></footer>
+</body></html>

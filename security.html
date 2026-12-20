@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security | CryptKey</title><meta name="description" content="CryptKey security architecture: signed single-use challenges, number matching, append-only audit, tenant isolation, and fail-closed defaults.">
+<link rel="canonical" href="https://jamiahmcquiller.github.io/CryptKey/security.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "CryptKey", "url": "https://jamiahmcquiller.github.io/CryptKey/", "founder": {"@type": "Person", "name": "Jamiah McQuiller", "url": "https://jamiahmcquiller.github.io/", "sameAs": ["https://www.linkedin.com/in/jamiahmcquiller/"]}, "sameAs": ["https://jamiahmcquiller.github.io/", "https://www.linkedin.com/in/jamiahmcquiller/"]}</script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="logo" href="index.html">CRYPT<span>KEY</span></a>
+<nav class="tabs" aria-label="CryptKey site sections"><a href="index.html">Home</a><a href="products.html">Products</a><a href="pricing.html">Pricing</a><a href="security.html" aria-current="page">Security</a><a href="status.html">Status</a></nav></div></header>
+<main id="main">
+<p class="eyebrow">Security</p><h1>Designed to fail closed.</h1>
+<p class="lede">CryptKey treats every sign-in as untrusted until it is verified: identity, device, and policy are evaluated together, and the decision is written to an append-only audit log.</p>
+<div class="banner" role="note"><strong>In development, not yet live:</strong> the CryptKey backend is built and tested, but there is no live deployment yet, billing is Stripe test-mode design only with no live payments, push delivery (APNs/FCM) is disabled and credential-blocked, and native apps are not available in any app store. Pricing below is the locked planned pricing for launch.</div>
+<h2>How verification works</h2>
+<ol>
+<li><strong>Sign-in begins.</strong> A user signs in to a workstation, VPN, or application with their primary credentials. CryptKey never sees the password.</li>
+<li><strong>CryptKey verifies.</strong> A signed, expiring, single-use challenge is issued. Approval requires number matching, so a user cannot blindly approve an attacker-initiated push.</li>
+<li><strong>Access is decided.</strong> Approve and the session opens. Deny, mismatch, expire, or fail a policy check and access is blocked, with the attempt in the audit log.</li>
+</ol>
+<h2>Architecture controls</h2>
+<div class="grid">
+<div class="card"><h3>Signed, single-use challenges</h3><p>Challenges are signed, expiring, and single-use, with hashed number matching, replay protection, and rate limits. Repeated failed approvals lock the device.</p></div>
+<div class="card"><h3>Device key binding</h3><p>Enrolled devices bind an Ed25519 key pair. Requests are device-signed, and a revoked device stops working immediately.</p></div>
+<div class="card"><h3>Tenant isolation</h3><p>Every tenant is isolated: cross-tenant lookups return not found, on every route, including the NULL integration and admin surfaces.</p></div>
+<div class="card"><h3>Append-only audit</h3><p>Audit records are append-only, verified against PostgreSQL, covering sign-ins, approvals, denials, policy decisions, and admin actions.</p></div>
+<div class="card"><h3>Fail-closed defaults</h3><p>A missing role defaults to deny. Unconfigured features return a clear not-configured error instead of silently passing. Offline desktop policy denies by default, with break-glass as the explicit exception.</p></div>
+<div class="card"><h3>Secrets handling</h3><p>API keys and caller credentials are stored hashed. TOTP secrets are encrypted at rest. The matching number is never returned by the general API and never written to logs or audit.</p></div>
+</div>
+<h2>Known limits, in the open</h2>
+<ul>
+<li>Push delivery (APNs/FCM) is disabled and credential-blocked. No real push has been sent.</li>
+<li>The SAML signature check is a reference implementation without XML canonicalization. Production use needs full canonicalization or a dedicated SAML library.</li>
+<li>Real LDAP and RADIUS connectors are explicit stubs, not live connections.</li>
+<li>Desktop logon logic is tested on Linux only. Native Windows and macOS components are design documents, not built.</li>
+<li>Hosting and TLS are prepared, not deployed. There is no live endpoint to attack or to rely on yet.</li>
+</ul>
+<p><a href="status.html">Full status labels</a> · <a href="products.html">Product-by-product status</a></p>
+</main>
+<footer><div class="foot"><p><strong>CryptKey</strong> by Jamiah McQuiller, founder. Trust nothing. Verify everything.</p>
+<p>Honest status: CryptKey is in development. The backend is built and tested, billing is Stripe test-mode design only, push delivery is disabled and credential-blocked, there is no live deployment yet, and native apps are not available in any app store. See the <a href="status.html">Status page</a> for the full labels.</p>
+<p><a href="https://jamiahmcquiller.github.io/">Founder portfolio</a> · <a href="https://www.linkedin.com/in/jamiahmcquiller/">LinkedIn</a></p></div></footer>
+</body></html>

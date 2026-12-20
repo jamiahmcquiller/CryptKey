@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status | CryptKey</title><meta name="description" content="Honest CryptKey status: backend built and tested, billing test-mode only, push disabled, no live deployment, native apps not available.">
+<link rel="canonical" href="https://jamiahmcquiller.github.io/CryptKey/status.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "CryptKey", "url": "https://jamiahmcquiller.github.io/CryptKey/", "founder": {"@type": "Person", "name": "Jamiah McQuiller", "url": "https://jamiahmcquiller.github.io/", "sameAs": ["https://www.linkedin.com/in/jamiahmcquiller/"]}, "sameAs": ["https://jamiahmcquiller.github.io/", "https://www.linkedin.com/in/jamiahmcquiller/"]}</script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="logo" href="index.html">CRYPT<span>KEY</span></a>
+<nav class="tabs" aria-label="CryptKey site sections"><a href="index.html">Home</a><a href="products.html">Products</a><a href="pricing.html">Pricing</a><a href="security.html">Security</a><a href="status.html" aria-current="page">Status</a></nav></div></header>
+<main id="main">
+<p class="eyebrow">Status</p><h1>What is real today, and what is not.</h1>
+<p class="lede">No mock, test-mode, or planned capability is presented here as live. If it is not running for customers, this page says so.</p>
+<div class="banner" role="note"><strong>In development, not yet live:</strong> the CryptKey backend is built and tested, but there is no live deployment yet, billing is Stripe test-mode design only with no live payments, push delivery (APNs/FCM) is disabled and credential-blocked, and native apps are not available in any app store. Pricing below is the locked planned pricing for launch.</div>
+<table><caption class="muted">CryptKey component status</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Status label</th><th scope="col">What that means</th></tr></thead>
+<tbody><tr><th scope="row">Backend core</th><td><span class="pill">Built and tested</span></td><td>468 core tests passed with PostgreSQL at Increment 29, plus 26 admin tests. API version 0.29.0 at Increment 30. Tested locally, not running as a live service.</td></tr><tr><th scope="row">Billing and pricing</th><td><span class="pill">Test-mode design only</span></td><td>Stripe test-mode design only. Live keys are refused by the code, checkout is disabled until configured, and no live payment has been taken. Prices on the Pricing page are locked planned prices.</td></tr><tr><th scope="row">Push delivery (APNs/FCM)</th><td><span class="pill">Disabled, credential-blocked</span></td><td>Push is disabled. Real APNs and FCM delivery is blocked on Apple and Firebase credentials that are not in place. No real push notification has been sent.</td></tr><tr><th scope="row">Deployment and hosting</th><td><span class="pill">Not deployed yet</span></td><td>Hosting and TLS are prepared (container, reverse proxy, backup runbook), but there is no live deployment yet and no customer data is processed.</td></tr><tr><th scope="row">Native Verify apps</th><td><span class="pill">Not available</span></td><td>Native iOS and Android Verify apps are stopped. There is no app in the App Store or Google Play, and no store availability to claim.</td></tr><tr><th scope="row">Admin console</th><td><span class="pill">Built and tested locally</span></td><td>The admin dashboard is built and tested against the local backend. There is no hosted console to sign in to today.</td></tr><tr><th scope="row">SSO and Directory</th><td><span class="pill">Tested against mocks</span></td><td>OIDC, SAML, and SCIM are tested against mock providers and a mock directory. No live identity provider or directory has been contacted. LDAP and RADIUS connectors are stubs.</td></tr><tr><th scope="row">Desktop logon</th><td><span class="pill">Logic tested, native parts not built</span></td><td>Logon logic is tested on Linux only. The native Windows Credential Provider and signed macOS plugin are design documents.</td></tr><tr><th scope="row">This website</th><td><span class="pill">Live marketing site</span></td><td>This site is a static marketing site on GitHub Pages. It describes the product and its status. It does not process sign-ins, trials, or payments.</td></tr></tbody></table>
+<h2>What has to happen before launch</h2>
+<ul>
+<li>Production hosting, domain, and TLS decisions, then a real deployment.</li>
+<li>Apple and Firebase credentials, then real APNs and FCM push testing on real devices.</li>
+<li>Native app work, which is currently stopped, then store submission.</li>
+<li>Stripe live configuration and legal review before any live payment.</li>
+<li>Real identity provider, directory, and workstation testing.</li>
+</ul>
+<p>Until then: <a href="pricing.html">locked pricing</a> is planned pricing, the <a href="products.html">product lineup</a> is built-and-tested backend capability, and nothing on this site is a live service you can sign up for today.</p>
+</main>
+<footer><div class="foot"><p><strong>CryptKey</strong> by Jamiah McQuiller, founder. Trust nothing. Verify everything.</p>
+<p>Honest status: CryptKey is in development. The backend is built and tested, billing is Stripe test-mode design only, push delivery is disabled and credential-blocked, there is no live deployment yet, and native apps are not available in any app store. See the <a href="status.html">Status page</a> for the full labels.</p>
+<p><a href="https://jamiahmcquiller.github.io/">Founder portfolio</a> · <a href="https://www.linkedin.com/in/jamiahmcquiller/">LinkedIn</a></p></div></footer>
+</body></html>
